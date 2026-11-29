@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class TransactionHistory extends Model
 {
@@ -25,6 +26,17 @@ class TransactionHistory extends Model
         'type',
         'credits',
     ];
+
+    /**
+     * Create a history row using only the columns present in the table, so an
+     * environment with a lagging schema never blocks the surrounding action.
+     */
+    public static function record(array $attributes): self
+    {
+        $columns = array_flip(Schema::getColumnListing((new static)->getTable()));
+
+        return static::create(array_intersect_key($attributes, $columns));
+    }
 
     public function user()
     {

@@ -84,7 +84,7 @@ class SubscriptionAdminController extends Controller
                 'razorpay_order_id' => $reference,
             ]);
 
-            TransactionHistory::create([
+            TransactionHistory::record([
                 'user_id' => $subscription->user_id,
                 'subscription_id' => $newSubscription->id,
                 'plan_id' => $plan->id,
@@ -127,7 +127,7 @@ class SubscriptionAdminController extends Controller
                     'available_credits' => $locked->available_credits,
                 ])->save();
 
-                TransactionHistory::create([
+                TransactionHistory::record([
                     'user_id' => $locked->user_id,
                     'subscription_id' => $locked->id,
                     'plan_id' => $locked->plan_id,

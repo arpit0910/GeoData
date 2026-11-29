@@ -229,7 +229,7 @@ class UserController extends Controller
                 'razorpay_order_id' => $manualReference,
             ]);
 
-            TransactionHistory::create([
+            TransactionHistory::record([
                 'user_id' => $user->id,
                 'subscription_id' => $subscription->id,
                 'plan_id' => $plan->id,

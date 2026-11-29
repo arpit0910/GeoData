@@ -100,6 +100,32 @@ class SubscriptionAssignmentTest extends TestCase
         ]);
     }
 
+    public function test_admin_plan_assignment_works_with_legacy_transaction_schema(): void
+    {
+        \Illuminate\Support\Facades\Schema::table('transaction_histories', function (\Illuminate\Database\Schema\Blueprint $table) {
+            $table->dropColumn(['type', 'credits']);
+        });
+
+        $admin = User::factory()->create(['is_admin' => true]);
+        $customer = User::factory()->create();
+        $originalPlan = Plan::query()->where('name', 'Address only')->where('billing_cycle', 'monthly')->firstOrFail();
+        $targetPlan = Plan::query()->where('name', 'All in one')->where('billing_cycle', 'yearly')->firstOrFail();
+        $subscription = $this->subscriptionFor($customer, $originalPlan, 15);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.subscriptions.assign-plan', $subscription), [
+                'plan_id' => $targetPlan->id,
+            ])
+            ->assertOk()
+            ->assertJson(['status' => true]);
+
+        $this->assertDatabaseHas('transaction_histories', [
+            'subscription_id' => $subscription->id,
+            'plan_id' => $targetPlan->id,
+            'status' => 'success',
+        ]);
+    }
+
     public function test_admin_credit_assignment_updates_both_balances(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);

@@ -471,7 +471,7 @@ class SubscriptionController extends Controller
                 'razorpay_subscription_id' => $subscriptionPayload['id'],
             ]);
 
-            TransactionHistory::create([
+            TransactionHistory::record([
                 'user_id' => $user->id,
                 'subscription_id' => $subscription->id,
                 'plan_id' => $plan->id,
@@ -582,8 +582,7 @@ class SubscriptionController extends Controller
 
             if (Schema::hasTable('transaction_histories')) {
                 try {
-                    $transactionColumns = array_flip(Schema::getColumnListing('transaction_histories'));
-                    TransactionHistory::create(array_intersect_key($transactionValues, $transactionColumns));
+                    TransactionHistory::record($transactionValues);
                 } catch (\Throwable $auditException) {
                     // An audit-table mismatch must not revoke access after the
                     // subscription itself was assigned successfully.
@@ -746,7 +745,7 @@ class SubscriptionController extends Controller
                 $user->increment('available_credits', $creditsToAdd);
 
                 // Record transaction
-                TransactionHistory::create([
+                TransactionHistory::record([
                     'user_id' => $user->id,
                     'subscription_id' => $subscription->id,
                     'plan_id' => $subscription->plan_id,
@@ -803,7 +802,7 @@ class SubscriptionController extends Controller
             $user->increment('available_credits', $creditsToAdd);
 
             // Record transaction
-            TransactionHistory::create([
+            TransactionHistory::record([
                 'user_id' => $user->id,
                 'subscription_id' => $subscription->id,
                 'plan_id' => $subscription->plan_id,
