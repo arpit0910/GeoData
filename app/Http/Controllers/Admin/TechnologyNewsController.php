@@ -58,7 +58,7 @@ class TechnologyNewsController extends Controller
     {
         set_time_limit(0);
         $article = NewsArticle::with('source')->findOrFail($id);
-        if (!$article->source->rewritePermitted() || !$article->source->allow_feed_content || !$article->content) {
+        if (!$article->source->reportInputPermitted() || (!$article->source->isBrief() && !$article->content)) {
             throw \Illuminate\Validation\ValidationException::withMessages(['article' => 'Fetch the full article from an active, permission-approved source before generating.']);
         }
         if ($article->rewrite_retry_at?->isFuture() && str_starts_with((string) $article->rewrite_error, 'AI quota')) {
@@ -102,7 +102,7 @@ class TechnologyNewsController extends Controller
         $data = $r->validate(['name' => 'required|string|max:255', 'feed_url' => 'nullable|url|max:2048', 'is_active' => 'required|boolean',
             'sync_interval_minutes' => 'required|integer|min:60|max:10080|multiple_of:60', 'display_mode' => 'required|in:disabled,headline,excerpt',
             'permission_reference' => 'nullable|url|max:2048', 'permission_notes' => 'nullable|string|max:4000', 'permissions_confirmed' => 'sometimes|accepted', 'allow_ai_rewrite' => 'sometimes|boolean', 'allow_feed_content' => 'sometimes|boolean',
-            'feed_content_field' => 'sometimes|in:content,description', 'license_name' => 'nullable|string|max:120', 'license_url' => 'nullable|url|starts_with:https://|max:2048']);
+            'feed_content_field' => 'sometimes|in:content,description', 'rewrite_mode' => 'sometimes|in:full,brief', 'license_name' => 'nullable|string|max:120', 'license_url' => 'nullable|url|starts_with:https://|max:2048']);
         if ($source->source_type === 'rss') {
             $r->validate(['feed_url' => 'required|url']);
             try { $http->validateUrl($data['feed_url']); } catch (\Throwable $e) { throw \Illuminate\Validation\ValidationException::withMessages(['feed_url' => $e->getMessage()]); }

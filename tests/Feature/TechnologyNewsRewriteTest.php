@@ -180,6 +180,20 @@ class TechnologyNewsRewriteTest extends TestCase
         $this->assertStringContainsString('Full licensed source article text is required', $a->fresh()->rewrite_error);
         $this->get('/technology-news/'.$a->slug)->assertNotFound(); Http::assertNothingSent();
     }
+    public function test_brief_source_publishes_credited_brief_from_headline_and_excerpt(): void
+    {
+        $a = $this->article(['content' => null, 'publisher_name' => 'TechCrunch']);
+        $a->source->update(['allow_feed_content' => false, 'rewrite_mode' => 'brief']);
+        Http::fakeSequence()->push($this->ai($this->draft()))->push($this->ai(['approved' => true, 'reasons' => []]));
+
+        $this->artisan('news:rewrite')->assertExitCode(0);
+
+        $this->assertSame('published', $a->fresh()->editorial_status);
+        Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'] ?? '', 'according to TechCrunch'));
+        $this->get('/technology-news/'.$a->slug)->assertOk()
+            ->assertSee('Read the full story at TechCrunch')->assertSee('https://publisher.example/story', false);
+        $this->getJson('/api/news/'.$a->slug)->assertJsonPath('data.report_type', 'brief');
+    }
     public function test_old_summary_only_rewrites_are_not_published_as_full_articles(): void
     {
         $a = $this->article(['editorial_status' => 'published', 'rewrite_version' => 1,

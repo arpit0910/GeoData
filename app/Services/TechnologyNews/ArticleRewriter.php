@@ -17,7 +17,7 @@ class ArticleRewriter extends GroqNewsRewriter
         if (!$article->source->rewritePermitted()) {
             throw new RuntimeException('This source has not been approved for AI adaptations.');
         }
-        if (!$article->source->allow_feed_content || trim((string) $article->content) === '') {
+        if (!$article->source->isBrief() && (!$article->source->allow_feed_content || trim((string) $article->content) === '')) {
             throw new RuntimeException('Full licensed source article text is required before creating a SetuGeo report.');
         }
         $settings = (array) config('services.nvidia');
@@ -45,7 +45,8 @@ class ArticleRewriter extends GroqNewsRewriter
     private function draftAndVerify(NewsArticle $article, array $settings, string $feedback = ''): array
     {
         // Use imported, permission-reviewed feed text; never scrape publisher pages.
-        $sourceBody = $article->source->allow_feed_content ? $article->content : null;
+        $brief = $article->source->isBrief();
+        $sourceBody = !$brief && $article->source->allow_feed_content ? $article->content : null;
         $sourceText = $sourceBody ?: ($article->description ?: $article->title);
         $sourceWords = str_word_count($sourceText);
         $minimumWords = $sourceWords >= 180 ? min(450, max(120, (int) floor($sourceWords * .6))) : max(1, (int) floor($sourceWords * .5));
@@ -53,7 +54,7 @@ class ArticleRewriter extends GroqNewsRewriter
         $paragraphCount = $sourceWords >= 180 ? min(6, max(3, (int) ceil($minimumWords / 85))) : 1;
         $paragraphProperties = [];
         for ($i = 1; $i <= $paragraphCount; $i++) { $paragraphProperties['paragraph_'.$i] = ['type' => 'string']; }
-        $paragraphs = 'Return the article as exactly '.$paragraphCount.' substantive paragraphs in paragraph_1 through paragraph_'.$paragraphCount.'. Each paragraph must have '.(int) ceil($minimumWords / $paragraphCount).' to '.(int) floor($maximumWords / $paragraphCount).' words. Never pad sparse source material.';
+        $paragraphs = 'Return the article as exactly '.$paragraphCount.' substantive paragraphs in paragraph_1 through paragraph_'.$paragraphCount.'. Each paragraph must have '.(int) ceil($minimumWords / $paragraphCount).' to '.(int) floor($maximumWords / $paragraphCount).' words. Never pad sparse source material.'.($brief ? ' This is a short news brief based only on the publisher’s headline and excerpt: attribute the reported facts to the publisher (for example "according to '.$article->publisher_name.'") and do not imply SetuGeo saw the full story.' : '');
         $source = json_encode(['title' => $article->title, 'description' => $article->description,
             'article' => $sourceBody,
             'publisher' => $article->publisher_name, 'author' => $article->author_name,

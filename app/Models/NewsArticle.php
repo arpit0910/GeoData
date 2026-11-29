@@ -36,6 +36,6 @@ class NewsArticle extends Model
             ->whereNotNull('ai_content')->where('rewrite_version', '>=', 2)
             ->whereColumn('rewrite_source_hash', 'content_hash')->where('published_at', '<=', now('UTC'))
             ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->whereHas('source', fn ($q) => $q->where('is_active', true)->where('allow_ai_rewrite', true)->where('allow_feed_content', true)->whereNotNull('permissions_verified_at')->whereNotNull('permission_reference')->whereIn('display_mode', ['headline', 'excerpt']));
+            ->whereHas('source', fn ($q) => $q->where('is_active', true)->where('allow_ai_rewrite', true)->where(fn ($m) => $m->where('allow_feed_content', true)->orWhere('rewrite_mode', 'brief'))->whereNotNull('permissions_verified_at')->whereNotNull('permission_reference')->whereIn('display_mode', ['headline', 'excerpt']));
     }
 }

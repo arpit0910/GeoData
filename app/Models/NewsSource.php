@@ -17,4 +17,14 @@ class NewsSource extends Model
     {
         return $this->displayPermitted() && (bool) $this->allow_ai_rewrite;
     }
+    /** Brief sources supply a headline and excerpt; SetuGeo writes a short credited brief. */
+    public function isBrief(): bool
+    {
+        return $this->rewrite_mode === 'brief';
+    }
+    /** Whether the source supplies what the rewriter needs for a public report. */
+    public function reportInputPermitted(): bool
+    {
+        return $this->rewritePermitted() && ($this->isBrief() || $this->allow_feed_content);
+    }
 }

@@ -50,18 +50,20 @@ class InstallTechnologyNews extends Command
                 'license_name' => $licenses[$name][0] ?? null, 'license_url' => $licenses[$name][1] ?? null]);
             if ($source->wasRecentlyCreated) { $created++; }
         }
+        $created += $this->installWorldwideSources();
         if (trim((string) config('technology_news.newsapi.key')) !== '') {
             $bulk = NewsSource::firstOrCreate(['name' => 'NewsAPI Technology Discovery'], [
                 'source_type' => 'newsapi',
                 'base_url' => 'https://newsapi.org',
                 'api_endpoint' => 'https://newsapi.org/v2/everything',
                 'permission_reference' => 'https://newsapi.org/terms',
-                'permission_notes' => 'Headline, publisher attribution, publication time and link for internal discovery.',
+                'permission_notes' => 'Headline and short description used as news tips. SetuGeo publishes original short briefs crediting and linking the publisher.',
                 'display_mode' => 'headline',
                 'permissions_verified_at' => now('UTC'),
                 'is_active' => true,
                 'sync_interval_minutes' => 60,
-                'allow_ai_rewrite' => false,
+                'allow_ai_rewrite' => true,
+                'rewrite_mode' => 'brief',
                 'allow_feed_content' => false,
             ]);
             $created += (int) $bulk->wasRecentlyCreated;
@@ -69,5 +71,61 @@ class InstallTechnologyNews extends Command
         \App\Services\TechnologyNews\NewsCache::invalidate();
         $this->info('Categories installed; '.$created.' new sources added. Existing administrator choices were preserved.');
         return 0;
+    }
+
+    /**
+     * Official company newsrooms (full feed text) and worldwide publishers
+     * (headline + excerpt briefs). Feed URLs are final URLs: redirects are refused.
+     */
+    private function installWorldwideSources(): int
+    {
+        $official = [
+            ['Microsoft Official Blog', 'https://blogs.microsoft.com', 'https://blogs.microsoft.com/feed/'],
+            ['AWS News Blog', 'https://aws.amazon.com', 'https://aws.amazon.com/blogs/aws/feed/'],
+            ['Cloudflare Blog', 'https://blog.cloudflare.com', 'https://blog.cloudflare.com/rss/'],
+            ['NVIDIA Blog', 'https://blogs.nvidia.com', 'https://blogs.nvidia.com/feed/'],
+            ['Meta Newsroom', 'https://about.fb.com', 'https://about.fb.com/feed/'],
+        ];
+        $briefs = [
+            ['OpenAI News', 'https://openai.com', 'https://openai.com/news/rss.xml'],
+            ['Google Blog', 'https://blog.google', 'https://blog.google/rss/'],
+            ['TechCrunch', 'https://techcrunch.com', 'https://techcrunch.com/feed/'],
+            ['The Verge', 'https://www.theverge.com', 'https://www.theverge.com/rss/index.xml'],
+            ['BBC News', 'https://www.bbc.com', 'https://feeds.bbci.co.uk/news/technology/rss.xml'],
+            ['WIRED', 'https://www.wired.com', 'https://www.wired.com/feed/rss'],
+            ['Engadget', 'https://www.engadget.com', 'https://www.engadget.com/rss.xml'],
+            ['ZDNET', 'https://www.zdnet.com', 'https://www.zdnet.com/rss/news/'],
+            ['TechRadar', 'https://www.techradar.com', 'https://www.techradar.com/feeds.xml'],
+            ['Ars Technica', 'https://arstechnica.com', 'https://feeds.arstechnica.com/arstechnica/index'],
+            ['MIT Technology Review', 'https://www.technologyreview.com', 'https://www.technologyreview.com/feed/'],
+            ['Rest of World', 'https://restofworld.org', 'https://restofworld.org/feed/latest/'],
+            ['BleepingComputer', 'https://www.bleepingcomputer.com', 'https://www.bleepingcomputer.com/feed/'],
+            ['The Hacker News', 'https://thehackernews.com', 'https://feeds.feedburner.com/TheHackersNews'],
+            ['ET Tech', 'https://economictimes.indiatimes.com', 'https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms'],
+            ['Mint Technology', 'https://www.livemint.com', 'https://www.livemint.com/rss/technology'],
+            ['Inc42', 'https://inc42.com', 'https://inc42.com/feed/'],
+            ['YourStory', 'https://yourstory.com', 'https://yourstory.com/feed'],
+        ];
+        $created = 0;
+        $install = function (string $name, string $base, string $feed, array $settings) use (&$created) {
+            $defaults = ['source_type' => 'rss', 'base_url' => $base, 'feed_url' => $feed, 'permission_reference' => $base,
+                'display_mode' => 'headline', 'permissions_verified_at' => now('UTC'), 'is_active' => true, 'allow_ai_rewrite' => true,
+                'feed_content_field' => 'content', 'etag' => null, 'last_modified' => null] + $settings;
+            $source = NewsSource::firstOrCreate(['name' => $name], $defaults);
+            if ($source->wasRecentlyCreated) { $created++; return; }
+            // Upgrade only rows still at the original installer's never-reviewed default.
+            if (!$source->is_active && !$source->permissions_verified_at && $source->display_mode === 'disabled') {
+                $source->update($defaults);
+            }
+        };
+        foreach ($official as [$name, $base, $feed]) {
+            $install($name, $base, $feed, ['rewrite_mode' => 'full', 'allow_feed_content' => true,
+                'permission_notes' => 'Official company newsroom/blog. Full feed text is adapted into factual SetuGeo reports crediting the company and linking the original post. No images or logos.']);
+        }
+        foreach ($briefs as [$name, $base, $feed]) {
+            $install($name, $base, $feed, ['rewrite_mode' => 'brief', 'allow_feed_content' => false,
+                'permission_notes' => 'Headline and short feed excerpt used as a news tip only. SetuGeo publishes an original short brief that credits the publisher and links prominently to the original story. Article text and images are never stored or republished.']);
+        }
+        return $created;
     }
 }

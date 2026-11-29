@@ -28,7 +28,7 @@ class Providers
         $headers = array_filter(['If-None-Match' => $source->etag, 'If-Modified-Since' => $source->last_modified]);
         $response = $this->http->get($source->feed_url, $headers);
         if ($response->status() === 304) { return ['items' => []]; }
-        return ['items' => $this->parseFeed($response->body(), $source->rewritePermitted() && $source->allow_feed_content, $source->feed_content_field ?: 'content'), 'etag' => $response->header('ETag'), 'last_modified' => $response->header('Last-Modified')];
+        return ['items' => $this->parseFeed($response->body(), $source->rewritePermitted() && $source->allow_feed_content && !$source->isBrief(), $source->feed_content_field ?: 'content'), 'etag' => $response->header('ETag'), 'last_modified' => $response->header('Last-Modified')];
     }
 
     private function newsApi(NewsSource $source): array
@@ -70,6 +70,7 @@ class Providers
                     'url' => $article['url'] ?? null,
                     'title' => $article['title'] ?? null,
                     'published_at' => $article['publishedAt'] ?? null,
+                    'description' => $article['description'] ?? null,
                     'publisher_name' => $article['source']['name'] ?? null,
                     'author' => $article['author'] ?? null,
                 ];

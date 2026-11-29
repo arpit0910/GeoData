@@ -249,3 +249,41 @@ Changed integration files: .env.example, README.md, app/Console/Kernel.php, app/
 ## Rollback
 
 Stop/disable the news worker and remove/disable the dedicated news scheduler tasks (or remove the news event in the deployed code). Keep the database archive for recovery, revert the application changes, rebuild config/routes/views caches, and restart existing workers. To remove all module data after a backup, rollback only the specific migration with `php artisan migrate:rollback --path=database/migrations/2026_11_17_000001_create_technology_news_tables.php --step=1`; confirm it is the latest migration batch first. Do not run migrate:fresh or rollback unrelated batches. Dropping these tables destroys the news archive and queue.
+
+## Worldwide coverage: official reports and credited briefs (29 November 2026)
+
+Each source now has a **report type** (`news_sources.rewrite_mode`, editable under Sources):
+
+* **full**: the existing behaviour. The full article text in the feed is adapted into a SetuGeo report.
+* **brief**: only the headline and short feed excerpt are kept, as a news tip. The AI writes a short original
+  brief that attributes the facts to the publisher, and the public page shows a prominent
+  "Read the full story at {publisher}" link. Article text and images are never stored, even when the feed carries them.
+  Tips older than `TECH_NEWS_BRIEF_MAX_AGE_HOURS` (default 72) or with fewer than 20 words of headline + excerpt are skipped.
+  Briefs are short, so they are served `noindex, follow` like other short reports.
+
+`php artisan news:install` adds:
+
+| Type | Sources |
+| --- | --- |
+| Official newsrooms, full reports | Microsoft Official Blog, AWS News Blog, Cloudflare Blog, NVIDIA Blog, Meta Newsroom |
+| Official, briefs | OpenAI News, Google Blog |
+| Worldwide publishers, briefs | TechCrunch, The Verge, BBC News, WIRED, Engadget, ZDNET, TechRadar, Ars Technica, MIT Technology Review, Rest of World, BleepingComputer, The Hacker News, ET Tech, Mint Technology, Inc42, YourStory |
+
+The previously disabled TechCrunch, The Verge and BBC rows are upgraded to briefs only if they were never reviewed
+(inactive, unverified, display disabled). Any other administrator choice is preserved. The NewsAPI discovery source is now
+installed as a brief source and also keeps the publisher's description.
+
+GitHub Blog was evaluated but excluded: its feed declares an XML DOCTYPE, which the parser refuses for safety.
+The maximum feed size is raised to 4 MB, because the TechRadar feed is about 2.3 MB.
+
+A first local run fetched about 300 new stories across 31 active sources.
+Expect a few hundred new tips a day. `news:rewrite` (every 5 minutes, 20 per run) makes two NVIDIA calls per story, so check the NVIDIA quota.
+
+Deploy:
+
+```sh
+php artisan migrate --force
+php artisan news:install
+php artisan config:cache
+php artisan news:sync --force
+```

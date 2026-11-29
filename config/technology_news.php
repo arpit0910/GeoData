@@ -5,7 +5,12 @@ return [
     'limit' => 30,
     'timeout' => 15,
     'ca_bundle' => env('NEWS_CA_BUNDLE'),
-    'max_bytes' => 2097152,
+    'max_bytes' => 4194304,
+    'brief' => [
+        // Headline-and-excerpt sources: only recent, substantive tips become briefs.
+        'max_age_hours' => (int) env('TECH_NEWS_BRIEF_MAX_AGE_HOURS', 72),
+        'min_words' => 20,
+    ],
     'newsapi' => [
         'key' => env('TECH_NEWS_API_KEY'),
         'max_pages' => (int) env('TECH_NEWS_API_MAX_PAGES', 10),

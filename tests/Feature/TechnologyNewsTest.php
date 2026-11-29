@@ -57,14 +57,15 @@ class TechnologyNewsTest extends TestCase
         config(['technology_news.newsapi.key' => 'fixture-key', 'technology_news.newsapi.max_pages' => 2]);
         $this->artisan('news:install')->assertSuccessful();
         $source = NewsSource::where('source_type', 'newsapi')->sole();
-        $this->assertFalse($source->rewritePermitted());
+        $this->assertTrue($source->rewritePermitted());
+        $this->assertTrue($source->isBrief());
 
         $rows = array_map(fn ($id) => [
             'title' => 'Claude Code update '.$id,
             'url' => 'https://publisher.example/technology/'.$id,
             'publishedAt' => now('UTC')->subMinutes(10)->toIso8601String(),
             'source' => ['name' => 'Example Publisher'],
-            'description' => 'Publisher excerpt',
+            'description' => 'The publisher reports that the latest Claude Code update adds several new agent features that help developers automate routine coding work.',
             'content' => 'Publisher article text',
         ], range(1, 101));
         $this->fake(function ($request) use ($rows) {
@@ -84,7 +85,7 @@ class TechnologyNewsTest extends TestCase
         $this->assertSame('success', $this->sync($source));
         Http::assertSentCount(4);
         $this->assertSame(101, NewsArticle::count());
-        $this->assertSame(101, NewsArticle::where('publisher_name', 'Example Publisher')->whereNull('content')->whereNull('description')->count());
+        $this->assertSame(101, NewsArticle::where('publisher_name', 'Example Publisher')->whereNull('content')->whereNotNull('description')->count());
         $this->assertSame(0, NewsArticle::published()->count());
 
         $licensed = $this->source('rss');
@@ -338,6 +339,36 @@ class TechnologyNewsTest extends TestCase
         $this->assertSame(4, NewsSource::whereIn('name', $names)->count());
         // setUp deactivated all sources; the installer must preserve that choice.
         $this->assertFalse($eff->fresh()->is_active);
+    }
+    public function test_brief_sources_keep_excerpts_only_and_skip_stale_or_thin_tips(): void
+    {
+        $item = fn ($id, $age, $description) => '<item><guid>'.$id.'</guid><title>Chipmaker unveils new AI accelerator for data centres</title><link>https://publisher.example/'.$id.'</link><pubDate>'.now('UTC')->subHours($age)->toRfc2822String().'</pubDate><description>'.$description.'</description><content:encoded><![CDATA[<p>Full copyrighted article text.</p>]]></content:encoded></item>';
+        $long = 'The company said the accelerator doubles inference throughput and ships to cloud customers next quarter.';
+        $xml = '<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'.$item('fresh', 2, $long).$item('stale', 200, $long).$item('thin', 2, 'Short.').'</channel></rss>';
+        $s = $this->source('rss'); $s->update(['rewrite_mode' => 'brief', 'allow_feed_content' => true]);
+        $this->fake(['*' => Http::response($xml)]);
+
+        $this->sync($s);
+
+        $article = NewsArticle::sole();
+        $this->assertSame('https://publisher.example/fresh', $article->original_url);
+        $this->assertNull($article->content);
+        $this->assertStringContainsString('doubles inference throughput', $article->description);
+        $this->assertSame(2, NewsSyncLog::latest('id')->first()->skipped_count);
+    }
+    public function test_installer_adds_worldwide_sources_and_upgrades_untouched_defaults(): void
+    {
+        $this->assertSame('full', NewsSource::where('name', 'Cloudflare Blog')->value('rewrite_mode'));
+        $this->assertTrue((bool) NewsSource::where('name', 'Cloudflare Blog')->value('allow_feed_content'));
+        foreach (['TechCrunch', 'OpenAI News', 'ET Tech'] as $name) {
+            $source = NewsSource::where('name', $name)->firstOrFail();
+            $this->assertSame('brief', $source->rewrite_mode);
+            $this->assertFalse($source->allow_feed_content);
+            $this->assertNotNull($source->permissions_verified_at);
+        }
+        // setUp deactivated every source; a re-run must preserve that administrator choice.
+        $this->artisan('news:install')->assertExitCode(0);
+        $this->assertFalse(NewsSource::where('name', 'TechCrunch')->value('is_active'));
     }
     public function test_official_release_feed_accepts_atom_update_date_and_keeps_metadata_only(): void
     {

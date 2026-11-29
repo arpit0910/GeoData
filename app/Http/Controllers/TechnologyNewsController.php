@@ -31,7 +31,7 @@ class TechnologyNewsController extends Controller
     }
     public static function sources()
     {
-        return NewsSource::where('is_active', true)->where('allow_ai_rewrite', true)->where('allow_feed_content', true)
+        return NewsSource::where('is_active', true)->where('allow_ai_rewrite', true)->where(fn ($q) => $q->where('allow_feed_content', true)->orWhere('rewrite_mode', 'brief'))
             ->whereNotNull('permissions_verified_at')->whereIn('display_mode', ['headline', 'excerpt'])->get(['id', 'name']);
     }
     public static function publicArticle(NewsArticle $article): array
@@ -42,7 +42,8 @@ class TechnologyNewsController extends Controller
             'article_url' => route('technology-news.show', $article->slug),
             'author_name' => $article->author_name, 'published_at' => $article->published_at->utc()->toIso8601String(),
             'category' => $article->category, 'tags' => $article->ai_tags, 'source' => ['id' => $article->source_id, 'name' => $article->source->name],
-            'editorial_note' => 'AI-assisted report, fact-checked against permitted source material.',
+            'editorial_note' => $article->source->isBrief() ? 'AI-assisted brief based on the publisher’s headline and excerpt; read the full story at the original link.' : 'AI-assisted report, fact-checked against permitted source material.',
+            'report_type' => $article->source->isBrief() ? 'brief' : 'full',
             'permission_reference' => $article->source->permission_reference,
             'license' => ['name' => $article->source->license_name, 'url' => $article->source->license_url,
                 'changes' => 'AI-assisted paraphrasing and editing.'],
