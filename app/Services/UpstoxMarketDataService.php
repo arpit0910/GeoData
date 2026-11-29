@@ -445,7 +445,10 @@ class UpstoxMarketDataService
 
                     $publishedAt = null;
                     if (!empty($item['published_time'])) {
-                        $publishedAt = Carbon::createFromTimestampMsUTC((int) $item['published_time'])->toDateTimeString();
+                        // Stored as a naive DATETIME read back in the app timezone (IST).
+                        $publishedAt = Carbon::createFromTimestampMsUTC((int) $item['published_time'])
+                            ->setTimezone(config('app.timezone'))
+                            ->toDateTimeString();
                     }
 
                     $articles[] = [

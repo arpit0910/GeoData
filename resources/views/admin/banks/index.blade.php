@@ -78,7 +78,7 @@
                     data: 'created_at', 
                     name: 'created_at',
                     render: function(data) {
-                        return `<span class="text-xs font-bold text-gray-500 dark:text-gray-400">${data ? new Date(data).toLocaleDateString() : 'N/A'}</span>`;
+                        return `<span class="text-xs font-bold text-gray-500 dark:text-gray-400">${data ? new Date(data).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'N/A'}</span>`;
                     }
                 },
                 { 

@@ -156,7 +156,7 @@
                     render: function(data) {
                         if (!data) return '-';
                         let date = new Date(data);
-                        return date.toLocaleDateString();
+                        return date.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
                     }
                 },
                 { 

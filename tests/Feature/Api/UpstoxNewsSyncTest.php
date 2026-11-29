@@ -65,6 +65,25 @@ class UpstoxNewsSyncTest extends TestCase
         app(\App\Services\UpstoxMarketDataService::class)->news(['NSE_EQ|INE002A01018']);
     }
 
+    public function test_news_published_time_is_stored_in_ist(): void
+    {
+        config([
+            'market_data.upstox.analytics_token' => null,
+            'market_data.upstox.access_token' => 'test-access-token',
+        ]);
+        // 2026-11-29 10:00:00 UTC = 15:30:00 IST
+        $publishedMs = \Illuminate\Support\Carbon::parse('2026-11-29 10:00:00', 'UTC')->getTimestampMs();
+        Http::fake(['*' => Http::response([
+            'status' => 'success',
+            'data' => ['NSE_EQ|INE002A01018' => [['heading' => 'Timed story', 'published_time' => $publishedMs]]],
+            'metadata' => ['page' => ['page_number' => 1, 'total_records' => 1, 'total_pages' => 1]],
+        ])]);
+
+        $articles = app(\App\Services\UpstoxMarketDataService::class)->news(['NSE_EQ|INE002A01018']);
+
+        $this->assertSame('2026-11-29 15:30:00', $articles[0]['published_at']);
+    }
+
     public function test_news_sync_fails_before_querying_instruments_without_a_token(): void
     {
         config([

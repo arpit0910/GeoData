@@ -57,7 +57,7 @@
                     data: 'created_at', 
                     name: 'created_at',
                     render: function(data) {
-                        return new Date(data).toLocaleDateString();
+                        return new Date(data).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
                     }
                 },
                 {

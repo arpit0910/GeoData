@@ -20,8 +20,7 @@ class TransactionController extends Controller
                       ->orWhere('coupon_code', 'like', "%{$search}%")
                       ->orWhere('razorpay_payment_id', 'like', "%{$search}%")
                       ->orWhereHas('user', function($qu) use ($search) {
-                          $qu->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('last_name', 'like', "%{$search}%")
+                          $qu->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
                       });
                 });

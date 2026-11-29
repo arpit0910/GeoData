@@ -106,22 +106,23 @@
                     name: 'created_at',
                     render: function(data) {
                         let date = new Date(data);
-                        return `<div class="text-sm font-medium text-gray-900 dark:text-white">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400">${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>`;
+                        return `<div class="text-sm font-medium text-gray-900 dark:text-white">${date.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', year: 'numeric' })}</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">${date.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}</div>`;
                     }
                 },
                 { 
                     data: 'user', 
-                    name: 'user.first_name',
+                    name: 'user.name',
                     render: function(data, type, row) {
                         if (!data) return 'N/A';
-                        let initials = (data.first_name?.[0] || '') + (data.last_name?.[0] || '');
+                        let name = data.name || data.email || '';
+                        let initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
                         return `<div class="flex items-center">
                                     <div class="h-9 w-9 rounded-full bg-amber-500 flex items-center justify-center text-white font-bold text-xs ring-2 ring-white dark:ring-white/10 shadow-sm mr-3">
                                         ${initials}
                                     </div>
                                     <div>
-                                        <div class="text-sm font-bold text-gray-900 dark:text-white">${data.first_name} ${data.last_name}</div>
+                                        <div class="text-sm font-bold text-gray-900 dark:text-white">${name}</div>
                                         <div class="text-xs text-gray-500 dark:text-gray-400">${data.email}</div>
                                     </div>
                                 </div>`;
