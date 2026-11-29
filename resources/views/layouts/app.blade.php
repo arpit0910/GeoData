@@ -203,19 +203,19 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('admin.market-datasets.insights') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.market-datasets.insights') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.market-datasets.insights') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.market-datasets.insights') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">IPO & FII/DII</span>
                             </a>
                             <a href="{{ route('equities.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('equities.index') || request()->routeIs('equities.show') || request()->routeIs('equities.edit') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('equities.index') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('equities.index', 'equities.show', 'equities.edit') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">All Equities</span>
                             </a>
                             <a href="{{ route('equities.prices') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('equities.prices*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('equities.prices*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('equities.prices*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Equity Prices</span>
                             </a>
                             <a href="{{ route('equities.quotes') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('equities.quotes*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('equities.quotes*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('equities.quotes*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Latest Quotes</span>
                             </a>
                         </div>
@@ -235,15 +235,15 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('admin.indices.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.indices.index') || request()->routeIs('admin.indices.show') || request()->routeIs('admin.indices.edit') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.indices.index') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.indices.index', 'admin.indices.show', 'admin.indices.edit') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">All Indices</span>
                             </a>
                             <a href="{{ route('admin.indices.quotes') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.indices.quotes*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.indices.quotes*') ? 'bg-emerald-400 animate-pulse' : 'bg-emerald-400/60' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.indices.quotes*') ? 'bg-emerald-400 animate-pulse' : 'bg-emerald-400/60' }}"></span>
                                 <span class="truncate">Live Index Quotes</span>
                             </a>
                             <a href="{{ route('admin.indices.prices') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.indices.prices*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.indices.prices*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.indices.prices*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Index Prices</span>
                             </a>
                         </div>
@@ -263,15 +263,15 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('mutual-funds.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('mutual-funds.index') || request()->routeIs('mutual-funds.show') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('mutual-funds.index') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('mutual-funds.index', 'mutual-funds.show') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">All Mutual Funds</span>
                             </a>
                             <a href="{{ route('mutual-funds.prices') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('mutual-funds.prices*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('mutual-funds.prices*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('mutual-funds.prices*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">MF NAV Prices</span>
                             </a>
                             <a href="{{ route('admin.amcs.index') }}" @if(request()->routeIs('admin.amcs.*')) aria-current="page" @endif class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.amcs.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 bg-current opacity-40"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.amcs.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">AMCs</span>
                             </a>
                         </div>
@@ -279,7 +279,7 @@
 
                     {{-- Market Content Dropdown --}}
                     @php
-                        $isDatasetsActive = request()->routeIs('admin.market-news.*') || request()->routeIs('admin.nudges.*') || request()->routeIs('admin.corporate-actions.*') || request()->routeIs('admin.exchange-calendar.*') || request()->routeIs('admin.market-datasets.*');
+                        $isDatasetsActive = request()->routeIs('admin.market-news.*') || request()->routeIs('admin.technology-news.*') || request()->routeIs('admin.nudges.*') || request()->routeIs('admin.corporate-actions.*') || request()->routeIs('admin.exchange-calendar.*') || request()->routeIs('admin.market-datasets.*');
                     @endphp
                     <div x-data="{ open: {{ $isDatasetsActive ? 'true' : 'false' }} }">
                         <button @click="open = !open" type="button" class="w-full flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-lg {{ $isDatasetsActive ? 'text-white bg-amber-700/60 dark:bg-amber-500/10 dark:text-amber-400 font-semibold' : 'text-amber-100 dark:text-gray-400 hover:bg-amber-500/80 dark:hover:bg-white/5 hover:text-white dark:hover:text-white' }} transition-all duration-200">
@@ -291,28 +291,31 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('admin.market-news.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.market-news.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.market-news.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.market-news.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Market News</span>
                             </a>
-                            <a href="{{ route('admin.technology-news.index') }}" class="flex items-center px-3 py-2 text-xs font-medium text-amber-100 dark:text-gray-300 hover:underline">Technology News</a>
+                            <a href="{{ route('admin.technology-news.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.technology-news.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.technology-news.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="truncate">Technology News</span>
+                            </a>
                             <a href="{{ route('admin.nudges.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.nudges.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.nudges.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.nudges.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Market Nudges</span>
                             </a>
                             <a href="{{ route('admin.corporate-actions.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.corporate-actions.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.corporate-actions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.corporate-actions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Corporate Actions</span>
                             </a>
                             <a href="{{ route('admin.exchange-calendar.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.exchange-calendar.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.exchange-calendar.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.exchange-calendar.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Exchange Calendar</span>
                             </a>
                             <a href="{{ route('admin.market-datasets.company-fundamentals') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.market-datasets.company-fundamentals*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.market-datasets.company-fundamentals*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.market-datasets.company-fundamentals*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Fundamentals</span>
                             </a>
                             <a href="{{ route('admin.market-datasets.global-instruments') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.market-datasets.global-instruments*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.market-datasets.global-instruments*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.market-datasets.global-instruments*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Global Instruments</span>
                             </a>
                         </div>
@@ -337,31 +340,31 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('countries.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('countries.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('countries.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('countries.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Countries</span>
                             </a>
                             <a href="{{ route('states.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('states.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('states.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('states.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">States</span>
                             </a>
                             <a href="{{ route('cities.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('cities.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('cities.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('cities.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Cities</span>
                             </a>
                             <a href="{{ route('regions.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('regions.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('regions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('regions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Regions</span>
                             </a>
                             <a href="{{ route('subregions.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('subregions.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('subregions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('subregions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Sub Regions</span>
                             </a>
                             <a href="{{ route('pincodes.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('pincodes.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('pincodes.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('pincodes.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Pincodes</span>
                             </a>
                             <a href="{{ route('timezones.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('timezones.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('timezones.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('timezones.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Timezones</span>
                             </a>
                         </div>
@@ -381,15 +384,15 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('banks.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('banks.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('banks.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('banks.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Banks</span>
                             </a>
                             <a href="{{ route('bank-branches.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('bank-branches.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('bank-branches.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('bank-branches.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Bank Branches</span>
                             </a>
                             <a href="{{ route('admin.currency-conversions.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.currency-conversions.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.currency-conversions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.currency-conversions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Currency Rates</span>
                             </a>
                         </div>
@@ -420,23 +423,23 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('plans.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('plans.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('plans.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('plans.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Plans</span>
                             </a>
                             <a href="{{ route('admin.subscriptions.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.subscriptions.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.subscriptions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.subscriptions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Subscriptions</span>
                             </a>
                             <a href="{{ route('subscription-features.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('subscription-features.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('subscription-features.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('subscription-features.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Subscription Features</span>
                             </a>
                             <a href="{{ route('admin.coupons.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.coupons.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.coupons.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.coupons.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Coupons</span>
                             </a>
                             <a href="{{ route('admin.transactions.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.transactions.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.transactions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.transactions.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Transactions</span>
                             </a>
                         </div>
@@ -461,23 +464,23 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('admin.tickets.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.tickets.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.tickets.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.tickets.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">User Tickets</span>
                             </a>
                             <a href="{{ route('admin.ticket-categories.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.ticket-categories.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.ticket-categories.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.ticket-categories.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Categories</span>
                             </a>
                             <a href="{{ route('admin.ticket-sub-categories.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.ticket-sub-categories.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.ticket-sub-categories.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.ticket-sub-categories.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Sub-Categories</span>
                             </a>
                             <a href="{{ route('admin.website-queries.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.website-queries.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.website-queries.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.website-queries.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Website Queries</span>
                             </a>
                             <a href="{{ route('faqs.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('faqs.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('faqs.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('faqs.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">FAQs</span>
                             </a>
                         </div>
@@ -502,15 +505,15 @@
                         </button>
                         <div x-show="open" x-cloak class="mt-1 space-y-1 pl-3 ml-5 border-l border-amber-400/30 dark:border-white/10">
                             <a href="{{ route('admin.api-tester.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.api-tester.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.api-tester.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.api-tester.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">API Tester</span>
                             </a>
                             <a href="{{ route('admin.crons.index') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.crons.*') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.crons.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.crons.*') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Cron Jobs</span>
                             </a>
                             <a href="{{ route('admin.logs') }}" class="flex items-center px-3 py-1.5 text-xs font-medium rounded-md {{ request()->routeIs('admin.logs') ? 'bg-amber-700 dark:bg-amber-600/25 text-white dark:text-amber-400 font-semibold' : 'text-amber-100/80 dark:text-gray-400 hover:text-white dark:hover:text-white hover:bg-amber-500/50 dark:hover:bg-white/5' }} transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('admin.logs') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
+                                <span class="w-1.5 h-1.5 flex-shrink-0 rounded-full mr-2 {{ request()->routeIs('admin.logs') ? 'bg-amber-300 dark:bg-amber-400' : 'bg-current opacity-40' }}"></span>
                                 <span class="truncate">Server Logs</span>
                             </a>
                         </div>
