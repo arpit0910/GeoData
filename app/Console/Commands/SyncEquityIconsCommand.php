@@ -31,7 +31,7 @@ class SyncEquityIconsCommand extends Command
         $limit = $this->option('limit') === null ? null : max(1, (int) $this->option('limit'));
         $query = Equity::query()
             ->where('is_active', true)
-            ->whereIn('series', ['EQ', 'BE', 'SM', 'BZ'])
+            ->whereIn('series', Equity::STOCK_SERIES)
             ->whereNotNull('isin')
             ->where('isin', '<>', '')
             ->orderBy('id');

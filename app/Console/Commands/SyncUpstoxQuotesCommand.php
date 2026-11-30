@@ -229,9 +229,9 @@ class SyncUpstoxQuotesCommand extends Command
 
         $normalizedType = strtolower(trim($type));
         if (in_array($normalizedType, ['equities', 'stocks', 'eq'], true)) {
-            $query->whereIn('series', ['EQ', 'BE', 'SM', 'BZ']);
+            $query->whereIn('series', Equity::STOCK_SERIES);
         } elseif (in_array($normalizedType, ['bonds', 'debt', 'fixed-income'], true)) {
-            $query->whereNotIn('series', ['EQ', 'BE', 'SM', 'BZ']);
+            $query->whereNotIn('series', Equity::STOCK_SERIES);
         }
 
         return $query;

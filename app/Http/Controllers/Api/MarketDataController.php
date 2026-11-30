@@ -99,9 +99,9 @@ class MarketDataController extends Controller
         // Filter by instrument type
         $instrumentType = strtolower(trim((string) $request->input('instrument_type', 'stocks')));
         if ($instrumentType === 'stocks') {
-            $query->whereIn('equities.series', ['EQ', 'BE', 'SM', 'BZ']);
+            $query->whereIn('equities.series', Equity::STOCK_SERIES);
         } elseif ($instrumentType === 'bonds') {
-            $query->whereNotIn('equities.series', ['EQ', 'BE', 'SM', 'BZ']);
+            $query->whereNotIn('equities.series', Equity::STOCK_SERIES);
         }
 
         // Filter by exchange
@@ -568,7 +568,7 @@ class MarketDataController extends Controller
         } else {
             // Default sync: sync top 30 active stocks
             $limit = min(max((int) $request->input('limit', 30), 1), 100);
-            $query->whereIn('series', ['EQ', 'BE', 'SM', 'BZ'])->limit($limit);
+            $query->whereIn('series', Equity::STOCK_SERIES)->limit($limit);
         }
 
         $equities = $query->get(['isin', 'upstox_nse_instrument_key']);

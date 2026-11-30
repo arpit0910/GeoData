@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CorporateAction;
 use App\Models\CompanyFundamental;
+use App\Models\Equity;
 use App\Models\InstitutionalActivity;
 use App\Models\Ipo;
 use App\Models\MarketNews;
@@ -21,10 +22,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MarketController extends Controller
 {
-    private const STOCK_SERIES = [
-        'EQ', 'BE', 'SM', 'BZ', 'ST',
-        'A', 'B', 'T', 'X', 'XT', 'M', 'MT', 'MS', 'Z', 'ZP', 'TS', 'P', 'R', 'W',
-    ];
     /**
      * Display the live market page.
      */
@@ -485,9 +482,9 @@ class MarketController extends Controller
         $instrumentType = strtolower(trim((string) $request->input('instrument_type', 'stocks')));
         $instrumentType = in_array($instrumentType, ['stocks', 'bonds', 'all'], true) ? $instrumentType : 'stocks';
         if ($instrumentType === 'stocks') {
-            $query->whereIn('equities.series', self::STOCK_SERIES);
+            $query->whereIn('equities.series', Equity::STOCK_SERIES);
         } elseif ($instrumentType === 'bonds') {
-            $query->whereNotIn('equities.series', self::STOCK_SERIES);
+            $query->whereNotIn('equities.series', Equity::STOCK_SERIES);
         }
         // If 'all', include both stocks and bonds
 
@@ -627,7 +624,7 @@ class MarketController extends Controller
 
     private function getSummaryStats(): array
     {
-        $totalStocks = DB::table('equities')->where('is_active', true)->whereIn('series', self::STOCK_SERIES)->count();
+        $totalStocks = DB::table('equities')->where('is_active', true)->whereIn('series', Equity::STOCK_SERIES)->count();
         $totalQuotes = DB::table('equity_quotes')->count();
         $totalMfs = DB::table('mutual_funds')->count();
         $totalIndices = DB::table('index_quotes')->count();

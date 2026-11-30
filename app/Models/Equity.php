@@ -9,6 +9,11 @@ class Equity extends Model
 {
     use HasFactory;
 
+    public const STOCK_SERIES = [
+        'EQ', 'BE', 'SM', 'BZ', 'ST',
+        'A', 'B', 'T', 'X', 'XT', 'M', 'MT', 'MS', 'Z', 'ZP', 'TS', 'P', 'R', 'W',
+    ];
+
     /**
      * Provider identifiers are internal-only. Admin controllers must opt in
      * with makeVisible() when they need to display these values.

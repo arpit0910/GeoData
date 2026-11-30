@@ -100,7 +100,7 @@ class MarketDatasetController extends Controller
         $fundamentals = $query->orderByDesc('synced_at')->paginate(25)->withQueryString();
         $eligibleCompanies = Equity::query()
             ->where('is_active', true)
-            ->whereIn('series', ['EQ', 'BE', 'SM', 'BZ'])
+            ->whereIn('series', Equity::STOCK_SERIES)
             ->whereNotNull('isin')->where('isin', '<>', '')->count();
         $syncedCompanies = CompanyFundamental::distinct()->count('isin');
         $summary = [

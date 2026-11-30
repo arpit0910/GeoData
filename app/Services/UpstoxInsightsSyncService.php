@@ -40,10 +40,17 @@ class UpstoxInsightsSyncService
                     $stats['received']++;
                     $existing = Ipo::query()->where('slug', $summary['id'])->first();
                     $details = array_replace($existing?->details ?? [], $summary);
+                    $hasFullDetails = is_array($existing?->details)
+                        && (
+                            array_key_exists('timeline', $existing->details)
+                            || array_key_exists('lot_size', $existing->details)
+                            || array_key_exists('rhp_url', $existing->details)
+                        );
                     $shouldRefreshDetails = ($summary['status'] ?? null) !== 'listed'
                         || !$existing
                         || $existing->status !== 'listed'
-                        || empty($existing->details);
+                        || !$hasFullDetails
+                        || ($existing->isin === null && empty($existing->details['isin']));
 
                     if ($shouldRefreshDetails) {
                         try {
