@@ -261,8 +261,12 @@ listings/details plus daily and monthly FII/DII activity. It does not access IPO
 applications or other account-specific portfolio data.
 
 - `GET /api/v1/market/ipos` supports `status`, `issue_type`, `search`, and
-  `per_page`.
-- `GET /api/v1/market/ipos/{slug}` returns full saved IPO details.
+  `per_page`, returning core IPO metadata alongside `daily_start_time`,
+  `daily_end_time`, `face_value`, `tick_size`, `lot_size`, `minimum_quantity`,
+  `cut_off_price`, `listing_price`, `listing_exchange`, `listing_date`,
+  `rhp_url`, `drhp_url`, `timeline`, `registrar`, and `subscription`.
+- `GET /api/v1/market/ipos/{slug}` returns all fields from
+  `GET /api/v1/market/ipos` plus the full sanitized `details` payload.
 - `GET /api/v1/market/institutional-activity` supports `investor_type` (`fii` or
   `dii`), `data_type`, `interval` (`1D` or `1M`), `from`, `to`, and `per_page`.
 

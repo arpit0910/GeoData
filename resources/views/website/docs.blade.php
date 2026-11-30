@@ -3561,8 +3561,80 @@ curl -X POST "https://setugeo.com/api/v1/market/sync" \
                                             <span class="bg-amber-600/20 text-amber-500 text-[10px] uppercase font-black px-3 py-1 rounded-full border border-amber-600/30"><i class="fas fa-coins mr-1 text-amber-400"></i>Credits</span>
                                         </div>
                                         <div class="p-6 text-gray-400">
-                                            <p class="mb-4">Returns upcoming, open, closed, and listed mainboard or SME IPOs with price bands, bidding dates, issue size, and subscription figures.</p>
-                                            <p><code class="text-amber-500">status</code>, <code class="text-amber-500">issue_type</code>, <code class="text-amber-500">search</code>, and <code class="text-amber-500">per_page</code> are optional. Use <code class="text-white">/market/ipos/{slug}</code> for the full timeline, lot size, listing data, prospectus links, and registrar details.</p>
+                                            <p class="mb-4">Returns upcoming, open, closed, and listed mainboard or SME IPOs with price bands, bidding dates and times, lot size, face value, tick size, cut-off price, listing metrics, prospectus links, timeline, registrar, and subscription figures.</p>
+                                            <table class="w-full text-sm mb-6"><thead class="text-gray-500 text-left border-b border-gray-800"><tr><th class="pb-2">Parameter</th><th class="pb-2">Description</th></tr></thead>
+                                            <tbody class="divide-y divide-gray-800">
+                                                <tr><td class="py-2 font-mono text-amber-500">status</td><td class="py-2">Optional filter: <code class="text-white">upcoming</code>, <code class="text-white">open</code>, <code class="text-white">closed</code>, or <code class="text-white">listed</code>.</td></tr>
+                                                <tr><td class="py-2 font-mono text-amber-500">issue_type</td><td class="py-2">Optional filter: <code class="text-white">regular</code> (Mainboard) or <code class="text-white">sme</code>.</td></tr>
+                                                <tr><td class="py-2 font-mono text-amber-500">search</td><td class="py-2">Search by IPO name, symbol, or industry.</td></tr>
+                                                <tr><td class="py-2 font-mono text-amber-500">page / per_page</td><td class="py-2">Pagination; <code class="text-white">per_page</code> defaults to 25 and supports 1–100.</td></tr>
+                                            </tbody></table>
+                                            <h4 class="text-xs font-bold text-gray-500 uppercase mb-2">cURL Example</h4>
+                                            <div class="bg-[#0f172a] rounded-lg p-4 font-mono text-xs overflow-x-auto text-amber-400 mb-6">curl -X GET "https://setugeo.com/api/v1/market/ipos?status=open&amp;per_page=10" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -H "Accept: application/json"</div>
+                                            <h4 class="text-xs font-bold text-gray-500 uppercase mb-2">Sample Response</h4>
+                                            <div class="bg-[#0f172a] rounded-lg p-4 font-mono text-xs overflow-x-auto text-gray-300"><pre>{
+  <span class="text-blue-400">"success"</span>: <span class="text-blue-400">true</span>,
+  <span class="text-blue-400">"data"</span>: [
+    {
+      <span class="text-blue-400">"slug"</span>: <span class="text-green-400">"example-limited-ipo"</span>,
+      <span class="text-blue-400">"symbol"</span>: <span class="text-green-400">"EXAMPLE"</span>,
+      <span class="text-blue-400">"name"</span>: <span class="text-green-400">"Example Limited IPO"</span>,
+      <span class="text-blue-400">"status"</span>: <span class="text-green-400">"open"</span>,
+      <span class="text-blue-400">"isin"</span>: <span class="text-green-400">"INE000000001"</span>,
+      <span class="text-blue-400">"issue_type"</span>: <span class="text-green-400">"regular"</span>,
+      <span class="text-blue-400">"issue_size"</span>: <span class="text-blue-400">500</span>,
+      <span class="text-blue-400">"industry"</span>: <span class="text-green-400">"Technology"</span>,
+      <span class="text-blue-400">"minimum_price"</span>: <span class="text-blue-400">100</span>,
+      <span class="text-blue-400">"maximum_price"</span>: <span class="text-blue-400">110</span>,
+      <span class="text-blue-400">"bidding_start_date"</span>: <span class="text-green-400">"2026-10-15"</span>,
+      <span class="text-blue-400">"bidding_end_date"</span>: <span class="text-green-400">"2026-10-19"</span>,
+      <span class="text-blue-400">"daily_start_time"</span>: <span class="text-green-400">"10:00:00"</span>,
+      <span class="text-blue-400">"daily_end_time"</span>: <span class="text-green-400">"17:00:00"</span>,
+      <span class="text-blue-400">"face_value"</span>: <span class="text-blue-400">10</span>,
+      <span class="text-blue-400">"tick_size"</span>: <span class="text-blue-400">1</span>,
+      <span class="text-blue-400">"lot_size"</span>: <span class="text-blue-400">100</span>,
+      <span class="text-blue-400">"minimum_quantity"</span>: <span class="text-blue-400">100</span>,
+      <span class="text-blue-400">"cut_off_price"</span>: <span class="text-blue-400">110</span>,
+      <span class="text-blue-400">"listing_price"</span>: <span class="text-blue-400">135.5</span>,
+      <span class="text-blue-400">"listing_exchange"</span>: <span class="text-green-400">"NSE"</span>,
+      <span class="text-blue-400">"listing_date"</span>: <span class="text-green-400">"2026-10-26"</span>,
+      <span class="text-blue-400">"total_subscription"</span>: <span class="text-blue-400">2.5</span>,
+      <span class="text-blue-400">"rhp_url"</span>: <span class="text-green-400">"https://example.com/rhp.pdf"</span>,
+      <span class="text-blue-400">"drhp_url"</span>: <span class="text-green-400">"https://example.com/drhp.pdf"</span>,
+      <span class="text-blue-400">"timeline"</span>: { <span class="text-blue-400">"listing_date"</span>: <span class="text-green-400">"2026-10-26"</span> },
+      <span class="text-blue-400">"registrar"</span>: <span class="text-green-400">"Example Registrar"</span>,
+      <span class="text-blue-400">"subscription"</span>: { <span class="text-blue-400">"qib"</span>: <span class="text-blue-400">3.2</span>, <span class="text-blue-400">"nii"</span>: <span class="text-blue-400">2.1</span>, <span class="text-blue-400">"retail"</span>: <span class="text-blue-400">1.8</span> },
+      <span class="text-blue-400">"synced_at"</span>: <span class="text-green-400">"2026-10-17T14:45:00+00:00"</span>
+    }
+  ],
+  <span class="text-blue-400">"pagination"</span>: {
+    <span class="text-blue-400">"current_page"</span>: <span class="text-blue-400">1</span>,
+    <span class="text-blue-400">"last_page"</span>: <span class="text-blue-400">1</span>,
+    <span class="text-blue-400">"per_page"</span>: <span class="text-blue-400">10</span>,
+    <span class="text-blue-400">"total"</span>: <span class="text-blue-400">1</span>
+  }
+}</pre></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 9b. IPO Details -->
+                                    <div class="bg-gray-900/40 rounded-xl border border-gray-800 overflow-hidden">
+                                        <div class="px-6 py-4 bg-gray-900/60 border-b border-gray-800 flex items-center justify-between">
+                                            <h3 class="text-base sm:text-lg font-bold text-white"><span class="text-blue-400 mr-2">GET</span> /market/ipos/{slug}</h3>
+                                            <span class="bg-amber-600/20 text-amber-500 text-[10px] uppercase font-black px-3 py-1 rounded-full border border-amber-600/30"><i class="fas fa-coins mr-1 text-amber-400"></i>Credits</span>
+                                        </div>
+                                        <div class="p-6 text-gray-400">
+                                            <p class="mb-4">Returns all normalized IPO fields from <code class="text-white">/market/ipos</code> for a single IPO along with the full sanitized <code class="text-white">details</code> payload (including nested schedules, subscription categories, offer documents, and listing information).</p>
+                                            <table class="w-full text-sm mb-6"><thead class="text-gray-500 text-left border-b border-gray-800"><tr><th class="pb-2">Parameter</th><th class="pb-2">Description</th></tr></thead>
+                                            <tbody class="divide-y divide-gray-800">
+                                                <tr><td class="py-2 font-mono text-amber-500">slug</td><td class="py-2">Required IPO slug identifier in the URL (e.g. <code class="text-white">example-limited-ipo</code>).</td></tr>
+                                            </tbody></table>
+                                            <h4 class="text-xs font-bold text-gray-500 uppercase mb-2">cURL Example</h4>
+                                            <div class="bg-[#0f172a] rounded-lg p-4 font-mono text-xs overflow-x-auto text-amber-400">curl -X GET "https://setugeo.com/api/v1/market/ipos/example-limited-ipo" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -H "Accept: application/json"</div>
                                         </div>
                                     </div>
 

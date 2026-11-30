@@ -336,22 +336,60 @@ class MarketDatasetController extends Controller
 
     private function ipoData(Ipo $ipo): array
     {
+        $details = is_array($ipo->details) ? $this->sanitizePayload($ipo->details) : [];
+
         return [
             'slug' => $ipo->slug,
-            'symbol' => $ipo->symbol,
+            'symbol' => $ipo->symbol ?? $this->stringOrNull($details['symbol'] ?? null),
             'name' => $ipo->name,
             'status' => $ipo->status,
-            'isin' => $ipo->isin,
-            'issue_type' => $ipo->issue_type,
-            'issue_size' => $ipo->issue_size,
-            'industry' => $ipo->industry,
-            'minimum_price' => $ipo->minimum_price,
-            'maximum_price' => $ipo->maximum_price,
-            'bidding_start_date' => $ipo->bidding_start_date?->format('Y-m-d'),
-            'bidding_end_date' => $ipo->bidding_end_date?->format('Y-m-d'),
-            'total_subscription' => $ipo->total_subscription,
+            'isin' => $ipo->isin ?? $this->stringOrNull($details['isin'] ?? null),
+            'issue_type' => $ipo->issue_type ?? $this->stringOrNull($details['issue_type'] ?? null),
+            'issue_size' => $ipo->issue_size ?? $this->floatOrNull($details['issue_size'] ?? null),
+            'industry' => $ipo->industry ?? $this->stringOrNull($details['industry'] ?? null),
+            'minimum_price' => $ipo->minimum_price ?? $this->floatOrNull($details['minimum_price'] ?? null),
+            'maximum_price' => $ipo->maximum_price ?? $this->floatOrNull($details['maximum_price'] ?? null),
+            'bidding_start_date' => $ipo->bidding_start_date?->format('Y-m-d') ?? $this->stringOrNull($details['bidding_start_date'] ?? null),
+            'bidding_end_date' => $ipo->bidding_end_date?->format('Y-m-d') ?? $this->stringOrNull($details['bidding_end_date'] ?? null),
+            'daily_start_time' => $this->stringOrNull($details['daily_start_time'] ?? null),
+            'daily_end_time' => $this->stringOrNull($details['daily_end_time'] ?? null),
+            'face_value' => $this->floatOrNull($details['face_value'] ?? null),
+            'tick_size' => $this->floatOrNull($details['tick_size'] ?? null),
+            'lot_size' => $this->intOrNull($details['lot_size'] ?? null),
+            'minimum_quantity' => $this->intOrNull($details['minimum_quantity'] ?? null),
+            'cut_off_price' => $this->floatOrNull($details['cut_off_price'] ?? null),
+            'listing_price' => $this->floatOrNull($details['listing_price'] ?? null),
+            'listing_exchange' => $this->stringOrNull($details['listing_exchange'] ?? null),
+            'listing_date' => $this->stringOrNull($details['listing_date'] ?? data_get($details, 'timeline.listing_date')),
+            'total_subscription' => $ipo->total_subscription ?? $this->floatOrNull($details['total_subscription'] ?? null),
+            'rhp_url' => $this->stringOrNull($details['rhp_url'] ?? null),
+            'drhp_url' => $this->stringOrNull($details['drhp_url'] ?? null),
+            'timeline' => is_array($details['timeline'] ?? null) ? $details['timeline'] : null,
+            'registrar' => $details['registrar'] ?? null,
+            'subscription' => $details['subscription'] ?? ($details['subscription_details'] ?? ($details['categories'] ?? null)),
             'synced_at' => $ipo->synced_at?->toIso8601String(),
         ];
+    }
+
+    private function stringOrNull(mixed $value): ?string
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        $trimmed = trim((string) $value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+
+    private function floatOrNull(mixed $value): ?float
+    {
+        return is_numeric($value) && is_finite((float) $value) ? (float) $value : null;
+    }
+
+    private function intOrNull(mixed $value): ?int
+    {
+        return is_numeric($value) && is_finite((float) $value) ? (int) $value : null;
     }
 
     private function validDate(string $value): bool

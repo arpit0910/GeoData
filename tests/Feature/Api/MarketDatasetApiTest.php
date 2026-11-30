@@ -96,18 +96,50 @@ class MarketDatasetApiTest extends TestCase
             'minimum_price' => 100,
             'maximum_price' => 110,
             'total_subscription' => 2.5,
-            'details' => ['lot_size' => 100, 'timeline' => ['listing_date' => '2026-10-26']],
+            'details' => [
+                'daily_start_time' => '10:00:00',
+                'daily_end_time' => '17:00:00',
+                'face_value' => 10,
+                'tick_size' => 1,
+                'lot_size' => 100,
+                'minimum_quantity' => 100,
+                'cut_off_price' => 110,
+                'listing_price' => 135.5,
+                'listing_exchange' => 'NSE',
+                'rhp_url' => 'https://example.com/rhp.pdf',
+                'drhp_url' => 'https://example.com/drhp.pdf',
+                'timeline' => ['listing_date' => '2026-10-26'],
+                'registrar' => 'Example Registrar',
+                'subscription' => ['qib' => 3.2, 'nii' => 2.1, 'retail' => 1.8],
+            ],
             'synced_at' => now(),
         ]);
 
         $this->getJson('/api/v1/market/ipos?status=open')
             ->assertOk()
             ->assertJsonPath('data.0.slug', 'example-ipo')
+            ->assertJsonPath('data.0.daily_start_time', '10:00:00')
+            ->assertJsonPath('data.0.daily_end_time', '17:00:00')
+            ->assertJsonPath('data.0.face_value', 10)
+            ->assertJsonPath('data.0.tick_size', 1)
+            ->assertJsonPath('data.0.lot_size', 100)
+            ->assertJsonPath('data.0.minimum_quantity', 100)
+            ->assertJsonPath('data.0.cut_off_price', 110)
+            ->assertJsonPath('data.0.listing_price', 135.5)
+            ->assertJsonPath('data.0.listing_exchange', 'NSE')
+            ->assertJsonPath('data.0.listing_date', '2026-10-26')
+            ->assertJsonPath('data.0.rhp_url', 'https://example.com/rhp.pdf')
+            ->assertJsonPath('data.0.drhp_url', 'https://example.com/drhp.pdf')
+            ->assertJsonPath('data.0.timeline.listing_date', '2026-10-26')
+            ->assertJsonPath('data.0.registrar', 'Example Registrar')
+            ->assertJsonPath('data.0.subscription.qib', 3.2)
             ->assertJsonPath('pagination.total', 1)
             ->assertJsonMissingPath('data.0.details');
 
         $this->getJson('/api/v1/market/ipos/example-ipo')
             ->assertOk()
+            ->assertJsonPath('data.lot_size', 100)
+            ->assertJsonPath('data.listing_date', '2026-10-26')
             ->assertJsonPath('data.details.lot_size', 100)
             ->assertJsonPath('data.details.timeline.listing_date', '2026-10-26');
 
