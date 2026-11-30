@@ -266,7 +266,9 @@ applications or other account-specific portfolio data.
   `cut_off_price`, `listing_price`, `listing_exchange`, `listing_date`,
   `rhp_url`, `drhp_url`, `timeline`, `registrar`, and `subscription`.
 - `GET /api/v1/market/ipos/{slug}` returns all fields from
-  `GET /api/v1/market/ipos` plus the full sanitized `details` payload.
+  `GET /api/v1/market/ipos` plus the full sanitized `details` payload (including
+  `stock_details` with company `about`, `icon`, `latest_price`, and `returns`
+  when `status` is `listed`, without daily price history).
 - `GET /api/v1/market/institutional-activity` supports `investor_type` (`fii` or
   `dii`), `data_type`, `interval` (`1D` or `1M`), `from`, `to`, and `per_page`.
 

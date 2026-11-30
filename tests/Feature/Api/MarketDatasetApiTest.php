@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\CompanyFundamental;
 use App\Models\Equity;
+use App\Models\EquityPrice;
 use App\Models\GlobalInstrument;
 use App\Models\InstitutionalActivity;
 use App\Models\Ipo;
@@ -141,9 +142,69 @@ class MarketDatasetApiTest extends TestCase
             ->assertJsonPath('data.lot_size', 100)
             ->assertJsonPath('data.listing_date', '2026-10-26')
             ->assertJsonPath('data.details.lot_size', 100)
-            ->assertJsonPath('data.details.timeline.listing_date', '2026-10-26');
+            ->assertJsonPath('data.details.timeline.listing_date', '2026-10-26')
+            ->assertJsonMissingPath('data.details.stock_details');
 
         $this->getJson('/api/v1/market/ipos?status=invalid')->assertStatus(422);
+    }
+
+    public function test_listed_ipo_details_include_stock_details_without_daily_records(): void
+    {
+        $equity = Equity::create([
+            'isin' => 'INE002A01018',
+            'company_name' => 'Example Listed Limited',
+            'short_name' => 'Example Listed',
+            'nse_symbol' => 'EXLIST',
+            'bse_symbol' => '500999',
+            'sector' => 'Technology',
+            'industry' => 'IT Services',
+            'company_profile' => 'Example Listed Limited builds enterprise software.',
+            'logo_url' => 'https://example.com/icons/exlist.svg',
+            'market_cap' => 2500.5,
+            'market_cap_category' => 'Small Cap',
+            'face_value' => 10,
+            'listing_date' => '2026-10-26',
+            'market_lot' => 1,
+            'is_active' => true,
+        ]);
+
+        EquityPrice::create([
+            'equity_id' => $equity->id,
+            'isin' => $equity->isin,
+            'traded_date' => '2026-10-27',
+            'nse_close' => 140.0,
+            'nse_last' => 140.5,
+            'nse_prev_close' => 135.0,
+            'nse_chg_1d' => 3.7,
+            'nse_chg_1m' => 12.4,
+            'pe_ratio' => 22.5,
+            'market_cap' => 2600.0,
+        ]);
+
+        Ipo::create([
+            'slug' => 'example-listed-ipo',
+            'symbol' => 'EXLIST',
+            'name' => 'Example Listed IPO',
+            'status' => 'listed',
+            'isin' => 'INE002A01018',
+            'issue_type' => 'regular',
+            'details' => ['lot_size' => 100],
+            'synced_at' => now(),
+        ]);
+
+        $this->getJson('/api/v1/market/ipos/example-listed-ipo')
+            ->assertOk()
+            ->assertJsonPath('data.details.lot_size', 100)
+            ->assertJsonPath('data.details.stock_details.isin', 'INE002A01018')
+            ->assertJsonPath('data.details.stock_details.about', 'Example Listed Limited builds enterprise software.')
+            ->assertJsonPath('data.details.stock_details.icon', 'https://example.com/icons/exlist.svg')
+            ->assertJsonPath('data.details.stock_details.market_cap', 2600)
+            ->assertJsonPath('data.details.stock_details.latest_price.traded_date', '2026-10-27')
+            ->assertJsonPath('data.details.stock_details.latest_price.nse_close', 140)
+            ->assertJsonPath('data.details.stock_details.latest_price.pe_ratio', 22.5)
+            ->assertJsonPath('data.details.stock_details.returns.nse.1d', 3.7)
+            ->assertJsonPath('data.details.stock_details.returns.nse.1m', 12.4)
+            ->assertJsonMissingPath('data.details.stock_details.price_history');
     }
 
     public function test_institutional_activity_supports_filters_and_calculates_net_amount(): void

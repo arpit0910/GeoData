@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CompanyFundamental;
 use App\Models\Equity;
+use App\Models\EquityPrice;
 use App\Models\GlobalInstrument;
 use App\Models\InstitutionalActivity;
 use App\Models\Ipo;
@@ -110,9 +111,18 @@ class MarketDatasetController extends Controller
             return response()->json(['success' => false, 'message' => 'IPO not found.'], 404);
         }
 
+        $details = $this->sanitizePayload($ipo->details);
+        if ($ipo->status === 'listed') {
+            $stockDetails = $this->listedStockDetails($ipo);
+            if ($stockDetails !== null) {
+                $details = is_array($details) ? $details : [];
+                $details['stock_details'] = $stockDetails;
+            }
+        }
+
         return response()->json([
             'success' => true,
-            'data' => $this->ipoData($ipo) + ['details' => $this->sanitizePayload($ipo->details)],
+            'data' => $this->ipoData($ipo) + ['details' => $details],
             'timestamp' => now()->toIso8601String(),
         ]);
     }
@@ -390,6 +400,105 @@ class MarketDatasetController extends Controller
     private function intOrNull(mixed $value): ?int
     {
         return is_numeric($value) && is_finite((float) $value) ? (int) $value : null;
+    }
+
+    /**
+     * Build summary stock details for a listed IPO without daily price history.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function listedStockDetails(Ipo $ipo): ?array
+    {
+        $isin = $this->stringOrNull($ipo->isin ?? data_get($ipo->details, 'isin'));
+        $symbol = $this->stringOrNull($ipo->symbol ?? data_get($ipo->details, 'symbol'));
+
+        $equity = null;
+        if ($isin !== null) {
+            $equity = Equity::query()->where('isin', strtoupper($isin))->first();
+        }
+        if ($equity === null && $symbol !== null) {
+            $equity = Equity::query()
+                ->where(fn ($q) => $q->where('nse_symbol', $symbol)->orWhere('bse_symbol', $symbol))
+                ->first();
+        }
+        if ($equity === null) {
+            return null;
+        }
+
+        $latestPrice = EquityPrice::query()
+            ->where('equity_id', $equity->id)
+            ->orderByDesc('traded_date')
+            ->orderByDesc('id')
+            ->first();
+
+        $about = $this->stringOrNull($equity->company_profile);
+        if ($about === null) {
+            $profilePayload = CompanyFundamental::query()
+                ->where('equity_id', $equity->id)
+                ->where('dataset', 'profile')
+                ->value('payload');
+            if (is_array($profilePayload)) {
+                $about = $this->stringOrNull(
+                    $profilePayload['about']
+                    ?? $profilePayload['description']
+                    ?? $profilePayload['company_profile']
+                    ?? null
+                );
+            }
+        }
+
+        $returnPeriods = ['1d', '3d', '7d', '1m', '3m', '6m', '9m', '1y', '3y'];
+        $returns = null;
+        if ($latestPrice !== null) {
+            $nseReturns = [];
+            $bseReturns = [];
+            foreach ($returnPeriods as $period) {
+                $nseReturns[$period] = $this->floatOrNull($latestPrice->{"nse_chg_{$period}"});
+                $bseReturns[$period] = $this->floatOrNull($latestPrice->{"bse_chg_{$period}"});
+            }
+            $returns = [
+                'nse' => $nseReturns,
+                'bse' => $bseReturns,
+            ];
+        }
+
+        return [
+            'isin' => $equity->isin,
+            'company_name' => $equity->company_name,
+            'short_name' => $equity->short_name,
+            'nse_symbol' => $equity->nse_symbol,
+            'bse_symbol' => $equity->bse_symbol,
+            'series' => $equity->series,
+            'security_type' => $equity->security_type,
+            'sector' => $equity->sector,
+            'industry' => $equity->industry,
+            'basic_industry' => $equity->basic_industry,
+            'about' => $about,
+            'icon' => $equity->logo_url,
+            'company_website' => $equity->company_website,
+            'cin' => $equity->cin,
+            'market_cap' => $this->floatOrNull($latestPrice?->market_cap ?? $equity->market_cap),
+            'market_cap_category' => $equity->market_cap_category,
+            'face_value' => $this->floatOrNull($equity->face_value),
+            'listing_date' => $equity->listing_date?->format('Y-m-d'),
+            'market_lot' => $equity->market_lot,
+            'index_membership' => $equity->index_membership,
+            'is_active' => $equity->is_active,
+            'latest_price' => $latestPrice ? [
+                'traded_date' => $latestPrice->traded_date?->format('Y-m-d'),
+                'nse_close' => $this->floatOrNull($latestPrice->nse_close),
+                'nse_last' => $this->floatOrNull($latestPrice->nse_last),
+                'nse_prev_close' => $this->floatOrNull($latestPrice->nse_prev_close),
+                'bse_close' => $this->floatOrNull($latestPrice->bse_close),
+                'bse_last' => $this->floatOrNull($latestPrice->bse_last),
+                'bse_prev_close' => $this->floatOrNull($latestPrice->bse_prev_close),
+                'pe_ratio' => $this->floatOrNull($latestPrice->pe_ratio),
+                'pb_ratio' => $this->floatOrNull($latestPrice->pb_ratio),
+                'dividend_yield' => $this->floatOrNull($latestPrice->dividend_yield),
+                'eps' => $this->floatOrNull($latestPrice->eps),
+            ] : null,
+            'returns' => $returns,
+        ];
     }
 
     private function validDate(string $value): bool
