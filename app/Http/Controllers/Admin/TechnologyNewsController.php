@@ -20,12 +20,18 @@ class TechnologyNewsController extends Controller
     public function index(Request $request)
     {
         $f = PublicNews::filters($request);
-        $request->validate(['status' => 'nullable|in:pending,processing,ready,published,failed,hidden', 'editorial_status' => 'nullable|in:pending,processing,ready,published,failed']);
+        $request->validate([
+            'status' => 'nullable|in:pending,processing,ready,published,failed,hidden',
+            'editorial_status' => 'nullable|in:pending,processing,ready,published,failed',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+        $perPage = (int) ($f['per_page'] ?? $request->input('per_page', 25));
+        $perPage = min(max($perPage, 1), 100);
         $query = PublicNews::query($f, false);
         if ($request->status === 'published') { $query->published(); }
         elseif ($request->status === 'hidden') { $query->where('status', 'hidden'); }
         elseif ($request->filled('status')) { $query->where('editorial_status', $request->status)->where('status', '<>', 'hidden'); }
-        $articles = $query->when($request->editorial_status, fn ($q) => $q->where('editorial_status', $request->editorial_status))->paginate(25)->withQueryString();
+        $articles = $query->when($request->editorial_status, fn ($q) => $q->where('editorial_status', $request->editorial_status))->paginate($perPage)->withQueryString();
         $summary = ['Total' => NewsArticle::count(), 'Published' => NewsArticle::published()->count(),
             'Pending' => NewsArticle::where('editorial_status', 'pending')->count(),
             'Processing' => NewsArticle::where('editorial_status', 'processing')->count(),
@@ -79,6 +85,66 @@ class TechnologyNewsController extends Controller
             : ($article->rewrite_error ?: 'No verified article was produced. Check the source and retry.');
         if ($request->expectsJson()) { return response()->json(['success' => $success, 'message' => $message], $success ? 200 : 422); }
         return back()->with($success ? 'success' : 'error', $message);
+    }
+    public function bulkRegenerate(Request $request)
+    {
+        $validated = $request->validate([
+            'article_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'article_ids.*' => ['integer', 'distinct', 'exists:news_articles,id'],
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['article_ids'])));
+        set_time_limit(max(180, count($ids) * 60));
+
+        $eligibleIds = [];
+        $skipped = 0;
+
+        DB::transaction(function () use ($ids, &$eligibleIds, &$skipped) {
+            $articles = NewsArticle::with('source')->whereIn('id', $ids)->lockForUpdate()->get();
+            foreach ($articles as $article) {
+                $isProcessing = $article->editorial_status === 'processing' && $article->updated_at->gt(now('UTC')->subMinutes(30));
+                $isPermitted = $article->source && $article->source->reportInputPermitted()
+                    && ($article->source->isBrief() || trim((string) $article->content) !== '');
+                if ($isProcessing || !$isPermitted) {
+                    $skipped++;
+                    continue;
+                }
+                $article->update(['editorial_status' => 'pending', 'rewrite_retry_at' => null, 'rewrite_error' => null]);
+                $eligibleIds[] = $article->id;
+            }
+        });
+
+        if ($eligibleIds === []) {
+            $message = 'None of the selected stories are eligible for rewriting.';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $message], 422)
+                : back()->with('error', $message);
+        }
+
+        NewsCache::invalidate();
+        Artisan::call('news:rewrite', ['--id' => $eligibleIds, '--limit' => count($eligibleIds)]);
+
+        $refreshed = NewsArticle::whereIn('id', $eligibleIds)->get();
+        $succeeded = $refreshed->filter(
+            fn (NewsArticle $article) => $article->editorial_status === 'published' && $article->rewrite_source_hash === $article->content_hash
+        )->count();
+        $failed = count($eligibleIds) - $succeeded;
+
+        if ($succeeded === 0) {
+            $firstError = $refreshed->pluck('rewrite_error')->filter()->first();
+            $message = 'Selected stories could not be rewritten.'.($firstError ? ' '.$firstError : '');
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $message], 422)
+                : back()->with('error', $message);
+        }
+
+        $message = "{$succeeded} selected ".($succeeded === 1 ? 'story was' : 'stories were').' rewritten and published.';
+        if ($failed > 0) { $message .= " {$failed} failed."; }
+        if ($skipped > 0) { $message .= " {$skipped} ineligible or processing ".($skipped === 1 ? 'story was' : 'stories were').' skipped.'; }
+
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => $message])
+            : back()->with('success', $message);
     }
     private function reply(Request $r, string $message)
     {

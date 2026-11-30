@@ -248,4 +248,29 @@ class TechnologyNewsRewriteTest extends TestCase
         $this->get('/technology-news/'.$a->slug)->assertNotFound();
         $this->actingAs(User::factory()->create(['is_admin' => false]))->postJson('/admin/technology-news/'.$a->id.'/regenerate')->assertForbidden();
     }
+
+    public function test_admin_can_change_page_size_and_bulk_rewrite_selected_articles(): void
+    {
+        $a1 = $this->article(['slug' => 'story-1', 'url_hash' => hash('sha256', '1')]);
+        $a2 = $this->article(['slug' => 'story-2', 'url_hash' => hash('sha256', '2')]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->get('/admin/technology-news?per_page=10')
+            ->assertOk()
+            ->assertSee('Rewrite Selected')
+            ->assertSee('name="per_page"', false)
+            ->assertSee('name="article_ids[]"', false);
+
+        Http::fakeSequence()
+            ->push($this->ai($this->draft()))->push($this->ai(['approved' => true, 'reasons' => []]))
+            ->push($this->ai($this->draft()))->push($this->ai(['approved' => true, 'reasons' => []]));
+
+        $this->actingAs($admin)
+            ->post('/admin/technology-news/bulk-regenerate', ['article_ids' => [$a1->id, $a2->id]])
+            ->assertRedirect();
+
+        $this->assertSame('published', $a1->fresh()->editorial_status);
+        $this->assertSame('published', $a2->fresh()->editorial_status);
+    }
 }

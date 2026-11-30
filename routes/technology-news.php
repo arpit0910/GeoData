@@ -13,6 +13,7 @@ Route::middleware(['auth', 'throttle:30,1,technology-news-admin'])->prefix('admi
     Route::get('/sync-logs', [AdminNews::class, 'syncLogs'])->name('logs');
     Route::get('/duplicates', [AdminNews::class, 'duplicateCandidates'])->name('duplicates.index');
     Route::get('/{id}', [AdminNews::class, 'show'])->name('show')->whereNumber('id');
+    Route::post('/bulk-regenerate', [AdminNews::class, 'bulkRegenerate'])->name('bulk-regenerate')->middleware('throttle:3,1,technology-news-generation');
     Route::post('/{id}/regenerate', [AdminNews::class, 'regenerate'])->name('regenerate')->whereNumber('id')->middleware('throttle:3,1,technology-news-generation');
     Route::post('/sync', [AdminNews::class, 'sync'])->name('sync')->middleware('throttle:3,1,technology-news-sync');
     Route::post('/sources', [AdminNews::class, 'storeSource'])->name('sources.store');
