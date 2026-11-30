@@ -21,6 +21,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MarketController extends Controller
 {
+    private const STOCK_SERIES = [
+        'EQ', 'BE', 'SM', 'BZ', 'ST',
+        'A', 'B', 'T', 'X', 'XT', 'M', 'MT', 'MS', 'Z', 'ZP', 'TS', 'P', 'R', 'W',
+    ];
     /**
      * Display the live market page.
      */
@@ -466,24 +470,24 @@ class MarketController extends Controller
                 'equity_quotes.change_percent as live_change_percent',
                 'equity_quotes.live_volume',
                 'equity_prices.traded_date as price_date',
-                DB::raw('COALESCE(equity_prices.nse_close, equity_prices.bse_close) as latest_close'),
-                DB::raw('COALESCE(equity_prices.nse_prev_close, equity_prices.bse_prev_close) as prev_close'),
-                DB::raw('COALESCE(equity_prices.nse_open, equity_prices.bse_open) as day_open'),
-                DB::raw('COALESCE(equity_prices.nse_high, equity_prices.bse_high) as day_high'),
-                DB::raw('COALESCE(equity_prices.nse_low, equity_prices.bse_low) as day_low'),
-                DB::raw('COALESCE(equity_prices.nse_volume, equity_prices.bse_volume) as day_volume'),
+                DB::raw('COALESCE(NULLIF(equity_prices.nse_close, 0), equity_prices.bse_close) as latest_close'),
+                DB::raw('COALESCE(NULLIF(equity_prices.nse_prev_close, 0), equity_prices.bse_prev_close) as prev_close'),
+                DB::raw('COALESCE(NULLIF(equity_prices.nse_open, 0), equity_prices.bse_open) as day_open'),
+                DB::raw('COALESCE(NULLIF(equity_prices.nse_high, 0), equity_prices.bse_high) as day_high'),
+                DB::raw('COALESCE(NULLIF(equity_prices.nse_low, 0), equity_prices.bse_low) as day_low'),
+                DB::raw('COALESCE(NULLIF(equity_prices.nse_volume, 0), equity_prices.bse_volume) as day_volume'),
                 'equity_prices.market_cap',
                 'equity_prices.pe_ratio',
             ])
             ->where('equities.is_active', true);
 
-        // 1. Instrument Type Filter: Default is 'stocks' (True Equities: EQ, BE, SM, BZ)
+        // 1. Instrument Type Filter: Default is 'stocks' (NSE & BSE equity series)
         $instrumentType = strtolower(trim((string) $request->input('instrument_type', 'stocks')));
         $instrumentType = in_array($instrumentType, ['stocks', 'bonds', 'all'], true) ? $instrumentType : 'stocks';
         if ($instrumentType === 'stocks') {
-            $query->whereIn('equities.series', ['EQ', 'BE', 'SM', 'BZ']);
+            $query->whereIn('equities.series', self::STOCK_SERIES);
         } elseif ($instrumentType === 'bonds') {
-            $query->whereNotIn('equities.series', ['EQ', 'BE', 'SM', 'BZ']);
+            $query->whereNotIn('equities.series', self::STOCK_SERIES);
         }
         // If 'all', include both stocks and bonds
 
@@ -623,7 +627,7 @@ class MarketController extends Controller
 
     private function getSummaryStats(): array
     {
-        $totalStocks = DB::table('equities')->where('is_active', true)->whereIn('series', ['EQ', 'BE', 'SM', 'BZ'])->count();
+        $totalStocks = DB::table('equities')->where('is_active', true)->whereIn('series', self::STOCK_SERIES)->count();
         $totalQuotes = DB::table('equity_quotes')->count();
         $totalMfs = DB::table('mutual_funds')->count();
         $totalIndices = DB::table('index_quotes')->count();

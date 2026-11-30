@@ -315,19 +315,49 @@ class EquityController extends Controller
      */
     public function update(Request $request, Equity $equity)
     {
-        $request->validate([
+        $validated = $request->validate([
             'company_name' => 'required|string|max:255',
+            'short_name' => 'nullable|string|max:255',
+            'security_type' => 'nullable|string|max:100',
+            'company_profile' => 'nullable|string',
             'nse_symbol' => 'nullable|string|max:50',
             'bse_symbol' => 'nullable|string|max:50',
+            'series' => 'nullable|string|max:20',
+            'status' => 'nullable|string|max:50',
+            'sector' => 'nullable|string|max:255',
             'industry' => 'nullable|string|max:255',
+            'basic_industry' => 'nullable|string|max:255',
+            'index_membership' => 'nullable|string|max:2000',
+            'company_website' => 'nullable|url|max:255',
+            'logo_url' => 'nullable|url|max:500',
+            'cin' => 'nullable|string|max:50',
             'market_cap' => 'nullable|string|max:100',
             'market_cap_category' => 'nullable|string|max:100',
             'face_value' => 'nullable|numeric',
             'listing_date' => 'nullable|date',
+            'market_lot' => 'nullable|integer|min:0',
+            'qty_multiplier' => 'nullable|numeric|min:0',
+            'nse_tick_size' => 'nullable|numeric|min:0',
+            'bse_tick_size' => 'nullable|numeric|min:0',
+            'nse_freeze_quantity' => 'nullable|numeric|min:0',
+            'bse_freeze_quantity' => 'nullable|numeric|min:0',
+            'mtf_enabled' => 'nullable|boolean',
+            'mtf_bracket' => 'nullable|numeric|min:0',
+            'cas_eligible' => 'nullable|boolean',
+            'intraday_margin' => 'nullable|numeric|min:0',
+            'intraday_leverage' => 'nullable|numeric|min:0',
             'is_active' => 'required|boolean',
         ]);
 
-        $equity->update($request->all());
+        if (array_key_exists('index_membership', $validated)) {
+            $indices = array_values(array_filter(array_map(
+                'trim',
+                explode(',', (string) $validated['index_membership'])
+            ), fn (string $value) => $value !== ''));
+            $validated['index_membership'] = $indices !== [] ? $indices : null;
+        }
+
+        $equity->update($validated);
 
         return redirect()->route('equities.index')->with('success', 'Equity updated successfully.');
     }

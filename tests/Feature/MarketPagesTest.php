@@ -342,6 +342,43 @@ class MarketPagesTest extends TestCase
     }
 
     /** @test */
+    public function bse_only_stocks_with_bse_series_are_displayed_with_bse_data(): void
+    {
+        $bseEquity = Equity::create([
+            'isin' => 'INE685Z01033',
+            'company_name' => 'Rajnish Wellness Limited',
+            'nse_symbol' => null,
+            'bse_symbol' => 'RAJNISH',
+            'series' => 'B',
+            'is_active' => true,
+        ]);
+
+        \App\Models\EquityPrice::create([
+            'equity_id' => $bseEquity->id,
+            'isin' => $bseEquity->isin,
+            'traded_date' => now()->subDay()->toDateString(),
+            'nse_close' => 0,
+            'bse_close' => 45.50,
+            'bse_prev_close' => 42.00,
+            'bse_high' => 46.00,
+            'bse_low' => 41.50,
+            'bse_volume' => 12500,
+        ]);
+
+        $this->get(route('market.stocks', ['filter' => 'bse']))
+            ->assertOk()
+            ->assertSee('RAJNISH')
+            ->assertSee('Rajnish Wellness Limited')
+            ->assertSee('BSE')
+            ->assertSee('45.50')
+            ->assertSee('12,500');
+
+        $this->get(route('market.stocks', ['instrument_type' => 'bonds']))
+            ->assertOk()
+            ->assertDontSee('Rajnish Wellness Limited');
+    }
+
+    /** @test */
     public function mutual_fund_filters_and_sorting_work_together(): void
     {
         foreach ([
