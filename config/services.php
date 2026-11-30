@@ -66,8 +66,8 @@ return [
     'nvidia' => [
         'api_key' => env('NVIDIA_API_KEY'),
         'model' => env('NVIDIA_NEWS_MODEL', 'nvidia/nemotron-3.5-lightning-30b-a3b'),
-        'fallback_models' => env('NVIDIA_NEWS_FALLBACK_MODELS', 'openai/gpt-oss-20b'),
-        'verification_models' => env('NVIDIA_NEWS_VERIFICATION_MODELS', 'nvidia/nemotron-3.5-lightning-30b-a3b,openai/gpt-oss-20b'),
+        'fallback_models' => env('NVIDIA_NEWS_FALLBACK_MODELS', 'nvidia/nemotron-3.5-super-vl-120b-a12b,nvidia/nemotron-3.5-bolt-e4b'),
+        'verification_models' => env('NVIDIA_NEWS_VERIFICATION_MODELS', 'nvidia/nemotron-3.5-lightning-30b-a3b,nvidia/nemotron-3.5-super-vl-120b-a12b'),
         'strict_json_models' => env('NVIDIA_NEWS_STRICT_JSON_MODELS', ''),
         'model_strategy' => env('NVIDIA_NEWS_MODEL_STRATEGY', 'primary'),
         'endpoint' => env('NVIDIA_API_ENDPOINT', 'https://integrate.api.nvidia.com/v1/chat/completions'),

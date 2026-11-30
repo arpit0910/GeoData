@@ -597,9 +597,9 @@ class GroqNewsRewriter
             if (! str_starts_with($model, 'openai/gpt-oss-')) {
                 unset($payload['reasoning_effort']);
             }
-            if ($model === 'nvidia/nemotron-3.5-lightning-30b-a3b') {
+            if (str_starts_with($model, 'nvidia/nemotron-3.5-')) {
                 // Keep the output budget for the article/verification JSON.
-                // This model uses a template flag rather than GPT-OSS effort.
+                // This model family uses a template flag rather than GPT-OSS effort.
                 $payload['chat_template_kwargs'] = ['enable_thinking' => false];
             }
 
