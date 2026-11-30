@@ -25,10 +25,6 @@
                 <div class="mt-6 space-y-5 text-[15px] leading-7 text-slate-300 sm:mt-8 sm:space-y-6 sm:text-base sm:leading-8">
                     @foreach($articleParagraphs as $paragraph)<p class="break-words">{{ preg_replace('/\s+/u', ' ', trim($paragraph)) }}</p>@endforeach
                 </div>
-                @if($technologyNews->source->isBrief())
-                    <p class="mt-6 text-sm leading-6 market-muted">This is a SetuGeo brief of a story first reported by {{ $technologyNews->publisher_name }}.</p>
-                    <a href="{{ $technologyNews->original_url }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-[44px] items-center text-sm font-bold text-amber-400 hover:text-amber-300">Read the full story at {{ $technologyNews->publisher_name }}<i class="fas fa-arrow-up-right-from-square ml-2 text-xs" aria-hidden="true"></i></a>
-                @endif
                 <details class="mt-8 border-t border-white/10 pt-2 text-sm leading-6 market-muted">
                     <summary class="min-h-[44px] w-fit cursor-pointer py-3 font-semibold text-slate-300">Source credits</summary>
                     <p>

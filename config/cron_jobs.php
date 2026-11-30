@@ -22,6 +22,15 @@ return [
             'overlap' => false,
         ],
         [
+            'title' => 'equities:sync-icons',
+            'command' => 'equities:sync-icons',
+            'args' => [],
+            'description' => 'Downloads stock SVG logos by ISIN into public/assets/equity-icons and updates logo_url.',
+            'schedule' => 'Weekly on Sunday at 05:00 IST',
+            'timezone' => 'Asia/Kolkata',
+            'overlap' => false,
+        ],
+        [
             'title' => 'market:sync-daily-masters',
             'command' => 'market:sync-daily-masters',
             'args' => [],

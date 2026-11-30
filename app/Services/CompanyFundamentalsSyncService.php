@@ -104,17 +104,33 @@ class CompanyFundamentalsSyncService
     private function applyProfileToEquity(Equity $equity, array $profile): void
     {
         $sector = trim((string) ($profile['sector'] ?? ''));
-        $description = trim((string) ($profile['company_profile'] ?? ''));
+        $industry = trim((string) ($profile['industry'] ?? ''));
+        $basicIndustry = trim((string) ($profile['basic_industry'] ?? ''));
+        $description = trim((string) ($profile['company_profile'] ?? $profile['about'] ?? $profile['description'] ?? ''));
+        $website = trim((string) ($profile['company_website'] ?? $profile['website'] ?? ''));
+        $cin = trim((string) ($profile['cin'] ?? ''));
         $updates = [];
 
         if ($sector !== '') {
             $updates['sector'] = mb_substr($sector, 0, 255);
-            if (trim((string) $equity->industry) === '') {
+            if ($industry === '' && trim((string) $equity->industry) === '') {
                 $updates['industry'] = mb_substr($sector, 0, 255);
             }
         }
+        if ($industry !== '') {
+            $updates['industry'] = mb_substr($industry, 0, 255);
+        }
+        if ($basicIndustry !== '') {
+            $updates['basic_industry'] = mb_substr($basicIndustry, 0, 255);
+        }
         if ($description !== '') {
             $updates['company_profile'] = $description;
+        }
+        if ($website !== '') {
+            $updates['company_website'] = mb_substr($website, 0, 255);
+        }
+        if ($cin !== '') {
+            $updates['cin'] = mb_substr($cin, 0, 50);
         }
 
         if ($updates !== []) {

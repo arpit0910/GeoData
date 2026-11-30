@@ -180,19 +180,32 @@ class TechnologyNewsRewriteTest extends TestCase
         $this->assertStringContainsString('Full licensed source article text is required', $a->fresh()->rewrite_error);
         $this->get('/technology-news/'.$a->slug)->assertNotFound(); Http::assertNothingSent();
     }
-    public function test_brief_source_publishes_credited_brief_from_headline_and_excerpt(): void
+    public function test_brief_source_extracts_and_rewrites_full_article_without_external_read_more_link(): void
     {
         $a = $this->article(['content' => null, 'publisher_name' => 'TechCrunch']);
         $a->source->update(['allow_feed_content' => false, 'rewrite_mode' => 'brief']);
-        Http::fakeSequence()->push($this->ai($this->draft()))->push($this->ai(['approved' => true, 'reasons' => []]));
+        $sourceSentence = 'Python shipped a developer tool that helps engineers test their applications and maintain reliable software. ';
+        $html = '<html><body><article><p>'.str_repeat($sourceSentence, 20).'</p></article></body></html>';
+        $draft = $this->draft();
+        $draft['content'] = implode("\n\n", array_fill(0, 3, trim(str_repeat($sourceSentence, 5))));
+        $modelDraft = ['title' => $draft['title'], 'summary' => $draft['summary']];
+        foreach (explode("\n\n", $draft['content']) as $i => $paragraph) {
+            $modelDraft['paragraph_'.($i + 1)] = $paragraph;
+        }
+
+        Http::fakeSequence()
+            ->push($html, 200, ['Content-Type' => 'text/html'])
+            ->push($this->ai($modelDraft))
+            ->push($this->ai(['approved' => true, 'reasons' => []]));
 
         $this->artisan('news:rewrite')->assertExitCode(0);
 
-        $this->assertSame('published', $a->fresh()->editorial_status);
-        Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'] ?? '', 'according to TechCrunch'));
+        $a->refresh();
+        $this->assertSame('published', $a->editorial_status);
+        $this->assertCount(3, explode("\n\n", $a->ai_content));
         $this->get('/technology-news/'.$a->slug)->assertOk()
-            ->assertSee('Read the full story at TechCrunch')->assertSee('https://publisher.example/story', false);
-        $this->getJson('/api/news/'.$a->slug)->assertJsonPath('data.report_type', 'brief');
+            ->assertDontSee('Read the full story at TechCrunch');
+        $this->getJson('/api/news/'.$a->slug)->assertJsonPath('data.report_type', 'full');
     }
     public function test_old_summary_only_rewrites_are_not_published_as_full_articles(): void
     {

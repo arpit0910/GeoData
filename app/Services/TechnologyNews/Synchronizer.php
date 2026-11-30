@@ -57,7 +57,7 @@ class Synchronizer
                             ?: parse_url($article['original_url'], PHP_URL_HOST);
                     }
                     if ($source->display_mode !== 'excerpt' && !$source->rewritePermitted()) { $article['description'] = null; }
-                    if (!$source->rewritePermitted() || !$source->allow_feed_content || $source->isBrief()) { $article['content'] = null; }
+                    if (!$source->rewritePermitted()) { $article['content'] = null; }
                     if ($source->isBrief() && (
                         $article['published_at']->lt(now('UTC')->subHours((int) config('technology_news.brief.max_age_hours', 72)))
                         || str_word_count($article['title'].' '.($article['description'] ?? '')) < (int) config('technology_news.brief.min_words', 20)

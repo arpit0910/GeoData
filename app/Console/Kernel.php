@@ -20,6 +20,9 @@ class Kernel extends ConsoleKernel
         $this->markScheduled($schedule->command('amcs:sync-icons')
             ->monthlyOn(1, '05:30')->timezone('Asia/Kolkata')
             ->runInBackground()->withoutOverlapping(120));
+        $this->markScheduled($schedule->command('equities:sync-icons')
+            ->weeklyOn(0, '05:00')->timezone('Asia/Kolkata')
+            ->runInBackground()->withoutOverlapping(120));
         $this->markScheduled($schedule->command('market:sync-daily-masters')
             ->dailyAt('00:00')->timezone('Asia/Kolkata')
             ->runInBackground()->withoutOverlapping(1440));
