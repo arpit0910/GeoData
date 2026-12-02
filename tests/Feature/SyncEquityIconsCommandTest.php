@@ -141,4 +141,42 @@ class SyncEquityIconsCommandTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_equities_page_has_sync_logos_button_and_404_is_treated_as_unavailable(): void
+    {
+        config(['market_data.equity_icons.url' => 'https://logos.test/{isin}.svg']);
+        $admin = \App\Models\User::factory()->create(['is_admin' => true]);
+        Equity::create([
+            'isin' => 'INE000MISS01',
+            'company_name' => 'Missing Logo Co',
+            'series' => 'EQ',
+            'is_active' => true,
+        ]);
+        Equity::create([
+            'isin' => 'INE000GOOD01',
+            'company_name' => 'Good Logo Co',
+            'series' => 'B',
+            'is_active' => true,
+        ]);
+
+        Http::fake([
+            'https://logos.test/INE000MISS01*' => Http::response('', 404),
+            'https://logos.test/INE000GOOD01*' => Http::response('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('equities.index'))
+            ->assertOk()
+            ->assertSee('equities:sync-icons')
+            ->assertSee('Sync Logos');
+
+        $this->artisan('equities:sync-icons')->assertSuccessful();
+
+        $this->assertDatabaseHas('equities', ['isin' => 'INE000MISS01', 'logo_url' => null]);
+        $this->assertDatabaseHas('equities', [
+            'isin' => 'INE000GOOD01',
+            'logo_url' => asset('assets/equity-icons/INE000GOOD01.svg'),
+        ]);
+        File::delete(public_path('assets/equity-icons/INE000GOOD01.svg'));
+    }
 }

@@ -72,18 +72,19 @@ class SyncEquityIconsCommand extends Command
                 $response = Http::accept('image/svg+xml')
                     ->connectTimeout(10)
                     ->timeout(30)
-                    ->retry(2, 250)
+                    ->retry(2, 250, fn ($exception) => $exception instanceof ConnectionException
+                        || ($exception instanceof \Illuminate\Http\Client\RequestException && $exception->response->status() >= 500), throw: false)
                     ->withOptions(['verify' => TlsCaBundle::resolve(config('market_data.ca_bundle'))])
                     ->get(str_replace('{isin}', rawurlencode($isin), $urlTemplate));
 
-                if (! $response->successful()) {
-                    throw new \RuntimeException("HTTP {$response->status()}");
-                }
-                if (trim($response->header('X-Logo-Fallback')) !== '') {
+                if ($response->status() === 404 || trim($response->header('X-Logo-Fallback')) !== '') {
                     $equity->update(['logo_url' => null]);
                     $missing++;
                     $progress->advance();
                     continue;
+                }
+                if (! $response->successful()) {
+                    throw new \RuntimeException("HTTP {$response->status()}");
                 }
 
                 $svg = $response->body();
