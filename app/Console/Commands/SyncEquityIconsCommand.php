@@ -41,16 +41,17 @@ class SyncEquityIconsCommand extends Command
         $progress = $this->output->createProgressBar($equities->count());
         $progress->start();
 
-        foreach ($equities as $equity) {
-            $result = $iconSync->syncOne($equity, $urlTemplate, $force);
-            $counts[$result['status']] = ($counts[$result['status']] ?? 0) + 1;
+        foreach ($equities->chunk(15) as $chunk) {
+            foreach ($iconSync->syncBatch($chunk, $urlTemplate, $force) as $result) {
+                $counts[$result['status']] = ($counts[$result['status']] ?? 0) + 1;
 
-            if ($result['status'] === 'connection_skipped' || $result['status'] === 'failed') {
-                $this->newLine();
-                $this->warn("{$result['isin']} ({$result['company_name']}): {$result['message']}");
+                if ($result['status'] === 'connection_skipped' || $result['status'] === 'failed') {
+                    $this->newLine();
+                    $this->warn("{$result['isin']} ({$result['company_name']}): {$result['message']}");
+                }
+
+                $progress->advance();
             }
-
-            $progress->advance();
         }
 
         $progress->finish();

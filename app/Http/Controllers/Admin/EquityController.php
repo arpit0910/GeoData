@@ -95,15 +95,11 @@ class EquityController extends Controller
             'connection_skipped' => 0,
             'failed' => 0,
         ];
-        $items = [];
-        $nextAfterId = $afterId;
-
-        foreach ($batch as $equity) {
-            $result = $iconSync->syncOne($equity, $urlTemplate, $force);
+        $items = $iconSync->syncBatch($batch, $urlTemplate, $force);
+        foreach ($items as $result) {
             $counts[$result['status']] = ($counts[$result['status']] ?? 0) + 1;
-            $items[] = $result;
-            $nextAfterId = $equity->id;
         }
+        $nextAfterId = $batch->isNotEmpty() ? $batch->last()->id : $afterId;
 
         $hasMore = $batch->isNotEmpty()
             && (clone $baseQuery)->where('id', '>', $nextAfterId)->exists();

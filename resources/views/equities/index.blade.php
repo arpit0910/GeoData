@@ -512,23 +512,40 @@
 
             try {
                 while (hasMore && !logoSyncAbort) {
-                    const response = await fetch("{{ route('equities.sync-logos') }}", {
-                        method: 'POST',
-                        headers: {
-                            'Accept': 'application/json',
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        },
-                        body: JSON.stringify({
-                            after_id: afterId,
-                            limit: 25,
-                            force: forceCheckbox.checked,
-                        }),
-                    });
+                    let response = null;
+                    let data = null;
+                    let attempt = 0;
 
-                    const data = await response.json().catch(() => null);
-                    if (!response.ok || !data || data.success !== true) {
-                        throw new Error((data && data.message) ? data.message : `Sync failed with HTTP ${response.status}.`);
+                    while (attempt < 3 && !logoSyncAbort) {
+                        attempt++;
+                        try {
+                            response = await fetch("{{ route('equities.sync-logos') }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                },
+                                body: JSON.stringify({
+                                    after_id: afterId,
+                                    limit: 10,
+                                    force: forceCheckbox.checked,
+                                }),
+                            });
+                            data = await response.json().catch(() => null);
+                            break;
+                        } catch (networkError) {
+                            if (attempt >= 3) {
+                                throw networkError;
+                            }
+                            progressText.textContent = `Network hiccup, retrying batch (attempt ${attempt + 1}/3)...`;
+                            await new Promise((resolve) => setTimeout(resolve, 1500));
+                        }
+                    }
+
+                    if (logoSyncAbort) break;
+                    if (!response || !response.ok || !data || data.success !== true) {
+                        throw new Error((data && data.message) ? data.message : `Sync failed with HTTP ${response ? response.status : 'error'}.`);
                     }
 
                     totalStocks = data.total || totalStocks;
