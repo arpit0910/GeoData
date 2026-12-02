@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Equity;
 use App\Models\EquityPrice;
+use App\Services\EquityIconSyncService;
 use App\Services\UpstoxInstrumentSyncService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,68 @@ class EquityController extends Controller
         return view('equities.index');
     }
 
+    /**
+     * Sync equity SVG logos in batches for the admin progress modal.
+     */
+    public function syncLogos(Request $request, EquityIconSyncService $iconSync): JsonResponse
+    {
+        $validated = $request->validate([
+            'after_id' => ['nullable', 'integer', 'min:0'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'force' => ['nullable', 'boolean'],
+        ]);
+
+        try {
+            $urlTemplate = $iconSync->urlTemplate();
+        } catch (\RuntimeException $exception) {
+            return response()->json([
+                'success' => false,
+                'message' => $exception->getMessage(),
+            ], 422);
+        }
+
+        set_time_limit(120);
+        $afterId = (int) ($validated['after_id'] ?? 0);
+        $limit = (int) ($validated['limit'] ?? 25);
+        $force = (bool) ($validated['force'] ?? false);
+
+        $baseQuery = $iconSync->eligibleQuery();
+        $total = (clone $baseQuery)->count();
+        $batch = (clone $baseQuery)
+            ->where('id', '>', $afterId)
+            ->limit($limit)
+            ->get(['id', 'isin', 'company_name', 'logo_url']);
+
+        $counts = [
+            'downloaded' => 0,
+            'existing' => 0,
+            'missing' => 0,
+            'connection_skipped' => 0,
+            'failed' => 0,
+        ];
+        $items = [];
+        $nextAfterId = $afterId;
+
+        foreach ($batch as $equity) {
+            $result = $iconSync->syncOne($equity, $urlTemplate, $force);
+            $counts[$result['status']] = ($counts[$result['status']] ?? 0) + 1;
+            $items[] = $result;
+            $nextAfterId = $equity->id;
+        }
+
+        $hasMore = $batch->isNotEmpty()
+            && (clone $baseQuery)->where('id', '>', $nextAfterId)->exists();
+
+        return response()->json([
+            'success' => true,
+            'total' => $total,
+            'processed_in_batch' => $batch->count(),
+            'next_after_id' => $nextAfterId,
+            'has_more' => $hasMore,
+            'counts' => $counts,
+            'items' => $items,
+        ]);
+    }
     /**
      * Upload and sync an Upstox complete.json instrument master.
      */

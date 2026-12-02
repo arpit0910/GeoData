@@ -167,8 +167,19 @@ class SyncEquityIconsCommandTest extends TestCase
         $this->actingAs($admin)
             ->get(route('equities.index'))
             ->assertOk()
-            ->assertSee('equities:sync-icons')
+            ->assertSee('openLogoSyncModal()')
+            ->assertSee('logoSyncModal')
             ->assertSee('Sync Logos');
+
+        $this->actingAs($admin)
+            ->postJson(route('equities.sync-logos'), ['after_id' => 0, 'limit' => 1])
+            ->assertOk()
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('processed_in_batch', 1)
+            ->assertJsonPath('has_more', true)
+            ->assertJsonPath('counts.missing', 1)
+            ->assertJsonPath('items.0.isin', 'INE000MISS01')
+            ->assertJsonPath('items.0.status', 'missing');
 
         $this->artisan('equities:sync-icons')->assertSuccessful();
 

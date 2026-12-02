@@ -248,6 +248,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('/import', [App\Http\Controllers\Admin\EquityController::class, 'import'])->name('import');
         Route::post('/market-data/import', [App\Http\Controllers\Admin\EquityController::class, 'importUpstox'])->name('market-data.import');
         Route::post('/market-data/import/chunk', [App\Http\Controllers\Admin\EquityController::class, 'importUpstoxChunk'])->name('market-data.import.chunk');
+        Route::post('/sync-logos', [App\Http\Controllers\Admin\EquityController::class, 'syncLogos'])->name('sync-logos');
         Route::post('/sync', [App\Http\Controllers\Admin\EquityController::class, 'sync'])->name('sync');
 
         Route::get('/{equity}/edit', [App\Http\Controllers\Admin\EquityController::class, 'edit'])->name('edit');

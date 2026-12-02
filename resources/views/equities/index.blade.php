@@ -9,7 +9,10 @@
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <x-admin-sync-button title="equities:sync" label="Sync Equities" />
-            <x-admin-sync-button title="equities:sync-icons" label="Sync Logos" icon="fa-image" class="bg-emerald-600 hover:bg-emerald-700 text-white" />
+            <button type="button" onclick="openLogoSyncModal()"
+                class="inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-black text-white transition-colors">
+                <i class="fas fa-image mr-2"></i><span>Sync Logos</span>
+            </button>
             <a href="{{ route('equities.export') }}"
                 class="inline-flex items-center px-5 py-2.5 text-sm font-bold rounded-xl border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 bg-white dark:bg-white/5 hover:bg-gray-50 transition-all">
                 <i class="fas fa-download mr-2 text-amber-500"></i> Export CSV
@@ -26,6 +29,68 @@
                 class="inline-flex items-center px-5 py-2.5 text-sm font-bold rounded-xl text-white bg-amber-600 hover:bg-amber-700 transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98]">
                 <i class="fas fa-chart-line mr-2"></i> Price Records
             </a>
+        </div>
+    </div>
+
+    {{-- Sync Logos Progress Modal --}}
+    <div id="logoSyncModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="logoSyncTitle">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeLogoSyncModal()"></div>
+            <div class="relative bg-white dark:bg-[#0f172a] border border-gray-200 dark:border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl p-6 z-10">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div>
+                        <h2 id="logoSyncTitle" class="text-xl font-black text-gray-900 dark:text-white">Sync Equity Logos</h2>
+                        <p id="logoSyncSubtitle" class="text-xs text-gray-500 dark:text-gray-400 mt-1">Downloads SVG company logos by ISIN for active NSE &amp; BSE stocks.</p>
+                    </div>
+                    <button type="button" onclick="closeLogoSyncModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-lg leading-none" aria-label="Close modal">&times;</button>
+                </div>
+
+                <label class="mb-4 flex items-center gap-2 text-xs font-bold text-gray-600 dark:text-gray-300 cursor-pointer">
+                    <input id="logoSyncForce" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                    <span>Re-download logos that already exist locally</span>
+                </label>
+
+                <div class="mb-4">
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-600 dark:text-gray-300 mb-1.5">
+                        <span id="logoSyncProgressText">Ready to start</span>
+                        <span id="logoSyncPercent">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-gray-100 dark:bg-white/10 overflow-hidden">
+                        <div id="logoSyncProgressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                    <div class="rounded-xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 p-3">
+                        <div class="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">Added</div>
+                        <div id="logoCountDownloaded" class="mt-1 text-xl font-black text-emerald-800 dark:text-emerald-200">0</div>
+                    </div>
+                    <div class="rounded-xl border border-blue-200 dark:border-blue-500/20 bg-blue-50 dark:bg-blue-500/10 p-3">
+                        <div class="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-300">Already Present</div>
+                        <div id="logoCountExisting" class="mt-1 text-xl font-black text-blue-800 dark:text-blue-200">0</div>
+                    </div>
+                    <div class="rounded-xl border border-amber-200 dark:border-amber-500/20 bg-amber-50 dark:bg-amber-500/10 p-3">
+                        <div class="text-[11px] font-bold uppercase text-amber-700 dark:text-amber-300">Unavailable</div>
+                        <div id="logoCountMissing" class="mt-1 text-xl font-black text-amber-800 dark:text-amber-200">0</div>
+                    </div>
+                    <div class="rounded-xl border border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 p-3">
+                        <div class="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">Failed</div>
+                        <div id="logoCountFailed" class="mt-1 text-xl font-black text-rose-800 dark:text-rose-200">0</div>
+                    </div>
+                </div>
+
+                <div id="logoSyncLog" class="h-56 overflow-y-auto rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-black/20 p-3 text-xs font-mono space-y-1 mb-5">
+                    <p class="text-gray-400">Click "Start Sync" to begin syncing stock logos...</p>
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <button id="logoSyncStopBtn" type="button" onclick="stopLogoSync()" class="hidden px-4 py-2.5 text-sm font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all">Stop</button>
+                    <button id="logoSyncCloseBtn" type="button" onclick="closeLogoSyncModal()" class="px-4 py-2.5 text-sm font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all">Close</button>
+                    <button id="logoSyncStartBtn" type="button" onclick="startLogoSync()" class="px-5 py-2.5 text-sm font-black text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-lg transition-all">
+                        <i class="fas fa-play mr-1.5"></i>Start Sync
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -392,5 +457,134 @@
                 }
             });
         });
+
+        let logoSyncRunning = false;
+        let logoSyncAbort = false;
+
+        function openLogoSyncModal() {
+            document.getElementById('logoSyncModal').classList.remove('hidden');
+        }
+
+        function closeLogoSyncModal() {
+            if (logoSyncRunning) {
+                logoSyncAbort = true;
+            }
+            document.getElementById('logoSyncModal').classList.add('hidden');
+        }
+
+        function stopLogoSync() {
+            logoSyncAbort = true;
+            document.getElementById('logoSyncProgressText').textContent = 'Stopping after current batch...';
+        }
+
+        async function startLogoSync() {
+            if (logoSyncRunning) return;
+            logoSyncRunning = true;
+            logoSyncAbort = false;
+
+            const startBtn = document.getElementById('logoSyncStartBtn');
+            const stopBtn = document.getElementById('logoSyncStopBtn');
+            const forceCheckbox = document.getElementById('logoSyncForce');
+            const logEl = document.getElementById('logoSyncLog');
+            const progressBar = document.getElementById('logoSyncProgressBar');
+            const progressText = document.getElementById('logoSyncProgressText');
+            const percentEl = document.getElementById('logoSyncPercent');
+
+            startBtn.disabled = true;
+            startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            forceCheckbox.disabled = true;
+            stopBtn.classList.remove('hidden');
+            logEl.innerHTML = '';
+
+            const totals = { downloaded: 0, existing: 0, missing: 0, failed: 0 };
+            let processed = 0;
+            let afterId = 0;
+            let hasMore = true;
+            let totalStocks = 0;
+
+            const statusBadge = {
+                downloaded: '<span class="text-emerald-600 dark:text-emerald-400 font-bold">[ADDED]</span>',
+                existing: '<span class="text-blue-600 dark:text-blue-400 font-bold">[EXISTS]</span>',
+                missing: '<span class="text-amber-600 dark:text-amber-400">[UNAVAILABLE]</span>',
+                connection_skipped: '<span class="text-rose-600 dark:text-rose-400">[SKIPPED]</span>',
+                failed: '<span class="text-rose-600 dark:text-rose-400 font-bold">[FAILED]</span>',
+            };
+
+            try {
+                while (hasMore && !logoSyncAbort) {
+                    const response = await fetch("{{ route('equities.sync-logos') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        },
+                        body: JSON.stringify({
+                            after_id: afterId,
+                            limit: 25,
+                            force: forceCheckbox.checked,
+                        }),
+                    });
+
+                    const data = await response.json().catch(() => null);
+                    if (!response.ok || !data || data.success !== true) {
+                        throw new Error((data && data.message) ? data.message : `Sync failed with HTTP ${response.status}.`);
+                    }
+
+                    totalStocks = data.total || totalStocks;
+                    processed += data.processed_in_batch || 0;
+                    afterId = data.next_after_id || afterId;
+                    hasMore = Boolean(data.has_more);
+
+                    totals.downloaded += data.counts.downloaded || 0;
+                    totals.existing += data.counts.existing || 0;
+                    totals.missing += data.counts.missing || 0;
+                    totals.failed += (data.counts.failed || 0) + (data.counts.connection_skipped || 0);
+
+                    document.getElementById('logoCountDownloaded').textContent = totals.downloaded;
+                    document.getElementById('logoCountExisting').textContent = totals.existing;
+                    document.getElementById('logoCountMissing').textContent = totals.missing;
+                    document.getElementById('logoCountFailed').textContent = totals.failed;
+
+                    const pct = totalStocks > 0 ? Math.min(100, Math.round((processed / totalStocks) * 100)) : 100;
+                    progressBar.style.width = `${pct}%`;
+                    percentEl.textContent = `${pct}%`;
+                    progressText.textContent = `Processed ${processed.toLocaleString()} of ${totalStocks.toLocaleString()} active stocks`;
+
+                    (data.items || []).forEach((item) => {
+                        const row = document.createElement('div');
+                        const safeName = $('<div>').text(item.company_name || '').html();
+                        const safeMsg = item.message ? ' — ' + $('<div>').text(item.message).html() : '';
+                        row.innerHTML = `${statusBadge[item.status] || '[INFO]'} <span class="text-gray-700 dark:text-gray-200">${item.isin}</span> ${safeName}${safeMsg}`;
+                        logEl.appendChild(row);
+                    });
+
+                    while (logEl.children.length > 150) {
+                        logEl.removeChild(logEl.firstChild);
+                    }
+                    logEl.scrollTop = logEl.scrollHeight;
+                }
+
+                progressText.textContent = logoSyncAbort
+                    ? `Stopped at ${processed.toLocaleString()} of ${totalStocks.toLocaleString()} stocks.`
+                    : `Completed! ${totals.downloaded.toLocaleString()} logos added, ${totals.existing.toLocaleString()} already present.`;
+
+                if ($.fn.DataTable.isDataTable('#equitiesTable')) {
+                    $('#equitiesTable').DataTable().ajax.reload(null, false);
+                }
+            } catch (error) {
+                const errRow = document.createElement('div');
+                errRow.className = 'text-rose-600 dark:text-rose-400 font-bold';
+                errRow.textContent = error.message || 'Logo sync failed.';
+                logEl.appendChild(errRow);
+                progressText.textContent = 'Sync interrupted due to an error.';
+            } finally {
+                logoSyncRunning = false;
+                startBtn.disabled = false;
+                startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                forceCheckbox.disabled = false;
+                stopBtn.classList.add('hidden');
+            }
+        }
     </script>
 @endpush

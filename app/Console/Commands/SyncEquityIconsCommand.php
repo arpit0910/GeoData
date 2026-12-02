@@ -2,13 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Equity;
-use App\Support\TlsCaBundle;
+use App\Services\EquityIconSyncService;
 use Illuminate\Console\Command;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
-use Throwable;
+use RuntimeException;
 
 class SyncEquityIconsCommand extends Command
 {
@@ -18,23 +14,17 @@ class SyncEquityIconsCommand extends Command
 
     protected $description = 'Download company icons for active stocks from the configured ISIN logo source';
 
-    public function handle(): int
+    public function handle(EquityIconSyncService $iconSync): int
     {
-        $urlTemplate = trim((string) config('market_data.equity_icons.url'));
-        if ($urlTemplate === '' || ! str_contains($urlTemplate, '{isin}')) {
-            $this->error('The equity icon URL must contain an {isin} placeholder.');
+        try {
+            $urlTemplate = $iconSync->urlTemplate();
+        } catch (RuntimeException $exception) {
+            $this->error($exception->getMessage());
             return self::FAILURE;
         }
 
-        $directory = public_path('assets/equity-icons');
-        File::ensureDirectoryExists($directory);
         $limit = $this->option('limit') === null ? null : max(1, (int) $this->option('limit'));
-        $query = Equity::query()
-            ->where('is_active', true)
-            ->whereIn('series', Equity::STOCK_SERIES)
-            ->whereNotNull('isin')
-            ->where('isin', '<>', '')
-            ->orderBy('id');
+        $query = $iconSync->eligibleQuery();
         if ($limit !== null) {
             $query->limit($limit);
         }
@@ -46,63 +36,18 @@ class SyncEquityIconsCommand extends Command
         }
 
         set_time_limit(0);
-        $downloaded = 0;
-        $existing = 0;
-        $missing = 0;
-        $connectionSkipped = 0;
-        $failed = 0;
+        $counts = ['downloaded' => 0, 'existing' => 0, 'missing' => 0, 'connection_skipped' => 0, 'failed' => 0];
+        $force = (bool) $this->option('force');
         $progress = $this->output->createProgressBar($equities->count());
         $progress->start();
 
         foreach ($equities as $equity) {
-            $isin = strtoupper(trim((string) $equity->isin));
-            $relativePath = 'assets/equity-icons/'.$isin.'.svg';
-            $logoUrl = asset($relativePath);
-            $path = public_path($relativePath);
-            if (! $this->option('force') && File::exists($path)) {
-                if ($equity->logo_url !== $logoUrl) {
-                    $equity->update(['logo_url' => $logoUrl]);
-                }
-                $existing++;
-                $progress->advance();
-                continue;
-            }
+            $result = $iconSync->syncOne($equity, $urlTemplate, $force);
+            $counts[$result['status']] = ($counts[$result['status']] ?? 0) + 1;
 
-            try {
-                $response = Http::accept('image/svg+xml')
-                    ->connectTimeout(10)
-                    ->timeout(30)
-                    ->retry(2, 250, fn ($exception) => $exception instanceof ConnectionException
-                        || ($exception instanceof \Illuminate\Http\Client\RequestException && $exception->response->status() >= 500), throw: false)
-                    ->withOptions(['verify' => TlsCaBundle::resolve(config('market_data.ca_bundle'))])
-                    ->get(str_replace('{isin}', rawurlencode($isin), $urlTemplate));
-
-                if ($response->status() === 404 || trim($response->header('X-Logo-Fallback')) !== '') {
-                    $equity->update(['logo_url' => null]);
-                    $missing++;
-                    $progress->advance();
-                    continue;
-                }
-                if (! $response->successful()) {
-                    throw new \RuntimeException("HTTP {$response->status()}");
-                }
-
-                $svg = $response->body();
-                if (! $this->isSafeSvg($svg)) {
-                    throw new \RuntimeException('invalid or unsafe SVG');
-                }
-
-                File::put($path, $svg);
-                $equity->update(['logo_url' => $logoUrl]);
-                $downloaded++;
-            } catch (ConnectionException) {
-                $connectionSkipped++;
+            if ($result['status'] === 'connection_skipped' || $result['status'] === 'failed') {
                 $this->newLine();
-                $this->warn("{$isin} ({$equity->company_name}): connection unavailable; skipped.");
-            } catch (Throwable $exception) {
-                $failed++;
-                $this->newLine();
-                $this->warn("{$isin} ({$equity->company_name}): {$exception->getMessage()}");
+                $this->warn("{$result['isin']} ({$result['company_name']}): {$result['message']}");
             }
 
             $progress->advance();
@@ -110,16 +55,8 @@ class SyncEquityIconsCommand extends Command
 
         $progress->finish();
         $this->newLine(2);
-        $this->info("Equity icon sync complete: {$downloaded} downloaded, {$existing} already present, {$missing} unavailable, {$connectionSkipped} connection skipped, {$failed} failed.");
+        $this->info("Equity icon sync complete: {$counts['downloaded']} downloaded, {$counts['existing']} already present, {$counts['missing']} unavailable, {$counts['connection_skipped']} connection skipped, {$counts['failed']} failed.");
 
-        return $failed > 0 ? self::FAILURE : self::SUCCESS;
-    }
-
-    private function isSafeSvg(string $svg): bool
-    {
-        return $svg !== ''
-            && strlen($svg) <= 524288
-            && stripos($svg, '<svg') !== false
-            && preg_match('/<(?:script|foreignObject)\b|\bon\w+\s*=|javascript:/i', $svg) !== 1;
+        return $counts['failed'] > 0 ? self::FAILURE : self::SUCCESS;
     }
 }
