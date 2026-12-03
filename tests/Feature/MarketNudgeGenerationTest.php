@@ -161,4 +161,50 @@ class MarketNudgeGenerationTest extends TestCase
         $this->assertTrue(StockNudge::where('rule', 'gap_up')->exists());
         $this->assertTrue(StockNudge::where('rule', 'nse_bse_spread')->exists());
     }
+
+    public function test_market_open_and_close_nudges_include_benchmarks_and_breadth_on_trading_days(): void
+    {
+        $tradingDay = Carbon::create(2026, 12, 3, 9, 15, 0, 'Asia/Kolkata');
+
+        \App\Models\Index::create(['index_code' => 'NIFTY_50', 'index_name' => 'NIFTY 50', 'exchange' => 'NSE']);
+        \App\Models\IndexQuote::create([
+            'index_code' => 'NIFTY_50',
+            'price' => 24500.25,
+            'previous_close' => 24350.00,
+            'change_percent' => 0.62,
+            'quoted_at' => $tradingDay->copy()->utc(),
+            'fetched_at' => $tradingDay->copy()->utc(),
+        ]);
+
+        \App\Models\Index::create(['index_code' => 'BSE_SENSEX', 'index_name' => 'BSE SENSEX', 'exchange' => 'BSE']);
+        \App\Models\IndexQuote::create([
+            'index_code' => 'BSE_SENSEX',
+            'price' => 81200.50,
+            'previous_close' => 80800.00,
+            'change_percent' => 0.50,
+            'quoted_at' => $tradingDay->copy()->utc(),
+            'fetched_at' => $tradingDay->copy()->utc(),
+        ]);
+
+        $service = app(\App\Services\MarketNudgeService::class);
+        $this->assertSame(1, $service->generateMarketOpenNudge($tradingDay));
+        $this->assertSame(0, $service->generateMarketOpenNudge($tradingDay));
+
+        $closeTime = $tradingDay->copy()->setTime(15, 35);
+        $this->assertSame(1, $service->generateMarketCloseNudge($closeTime));
+        $this->assertSame(0, $service->generateMarketCloseNudge($closeTime));
+
+        $this->assertTrue(MarketNudge::where('source', 'session')->where('rule', 'market_open')->exists());
+        $this->assertTrue(MarketNudge::where('source', 'session')->where('rule', 'market_close')->exists());
+
+        $this->withoutMiddleware()
+            ->getJson('/api/v1/market/nudges?type=session')
+            ->assertOk()
+            ->assertJsonPath('data.0.type', 'session');
+
+        // Weekends without a special session must not generate open/close nudges
+        $sunday = Carbon::create(2026, 12, 6, 9, 15, 0, 'Asia/Kolkata');
+        $this->assertSame(0, $service->generateMarketOpenNudge($sunday));
+        $this->assertSame(0, $service->generateMarketCloseNudge($sunday));
+    }
 }

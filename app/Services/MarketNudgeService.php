@@ -294,6 +294,84 @@ class MarketNudgeService
         return $created;
     }
 
+    public function generateMarketOpenNudge(?Carbon $now = null): int
+    {
+        $local = ($now ?: now('Asia/Kolkata'))->copy()->setTimezone('Asia/Kolkata');
+        if (! $this->isTradingDay($local)) {
+            return 0;
+        }
+
+        $indices = $this->benchmarkSnapshots($local->toDateString());
+        $openIpos = Ipo::query()->where('status', 'open')->count();
+        $parts = [];
+        foreach (['NIFTY_50' => 'NIFTY 50', 'BSE_SENSEX' => 'SENSEX'] as $code => $label) {
+            if (isset($indices[$code])) {
+                $parts[] = sprintf('%s %s', $label, number_format($indices[$code]['price'], 2));
+            }
+        }
+        $summaryText = $parts !== [] ? ' Benchmarks: '.implode(', ', $parts).'.' : '';
+        $ipoText = $openIpos > 0 ? sprintf(' %d IPO%s currently open for subscription.', $openIpos, $openIpos === 1 ? '' : 's') : '';
+
+        return $this->insertMarketNudge(
+            'session',
+            'NSE_BSE',
+            'market_open',
+            'notable',
+            sprintf('Indian markets open (%s)', $local->format('j M Y')),
+            sprintf('NSE and BSE equity trading is now open for %s (09:15 AM – 03:30 PM IST).%s%s', $local->format('j M Y'), $summaryText, $ipoText),
+            [
+                'trading_date' => $local->toDateString(),
+                'session' => 'open',
+                'indices' => $indices,
+                'open_ipos' => $openIpos,
+            ],
+            $local->copy()->utc(),
+            'market_open|'.$local->toDateString()
+        );
+    }
+
+    public function generateMarketCloseNudge(?Carbon $now = null): int
+    {
+        $local = ($now ?: now('Asia/Kolkata'))->copy()->setTimezone('Asia/Kolkata');
+        if (! $this->isTradingDay($local)) {
+            return 0;
+        }
+
+        $dateStr = $local->toDateString();
+        $indices = $this->benchmarkSnapshots($dateStr);
+        $breadth = $this->dailyBreadthSnapshot($local);
+
+        $parts = [];
+        foreach (['NIFTY_50' => 'NIFTY 50', 'BSE_SENSEX' => 'SENSEX'] as $code => $label) {
+            if (isset($indices[$code])) {
+                $chg = $indices[$code]['change_percent'];
+                $chgText = $chg !== null ? sprintf(' (%+.2f%%)', $chg) : '';
+                $parts[] = sprintf('%s %s%s', $label, number_format($indices[$code]['price'], 2), $chgText);
+            }
+        }
+        $indexText = $parts !== [] ? ' Close: '.implode(', ', $parts).'.' : '';
+        $breadthText = ($breadth['advances'] + $breadth['declines']) > 0
+            ? sprintf(' Market breadth: %d advances vs %d declines.', $breadth['advances'], $breadth['declines'])
+            : '';
+
+        return $this->insertMarketNudge(
+            'session',
+            'NSE_BSE',
+            'market_close',
+            'notable',
+            sprintf('Indian markets closed (%s)', $local->format('j M Y')),
+            sprintf('NSE and BSE equity session closed for %s.%s%s', $local->format('j M Y'), $indexText, $breadthText),
+            [
+                'trading_date' => $dateStr,
+                'session' => 'close',
+                'indices' => $indices,
+                'breadth' => $breadth,
+            ],
+            $local->copy()->utc(),
+            'market_close|'.$dateStr
+        );
+    }
+
     public function generateAll(): int
     {
         return $this->generateOpenIpoNudges()
@@ -392,6 +470,80 @@ class MarketNudgeService
         }
 
         return $created;
+    }
+
+    private function isTradingDay(Carbon $local): bool
+    {
+        $events = ExchangeCalendarEvent::query()
+            ->where('segment', 'equity')
+            ->where('event_date', $local->toDateString())
+            ->whereIn('exchange', ['NSE', 'BSE', ExchangeCalendarEvent::EXCHANGE_BOTH])
+            ->get()
+            ->keyBy('exchange');
+
+        foreach (['NSE', 'BSE'] as $exchange) {
+            $event = $events->get($exchange) ?? $events->get(ExchangeCalendarEvent::EXCHANGE_BOTH);
+            if ($event?->hasSpecialSession()) {
+                return true;
+            }
+            if ($event === null && ! $local->isWeekend()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<string, array{price: float, previous_close: ?float, change_percent: ?float}> */
+    private function benchmarkSnapshots(string $dateStr): array
+    {
+        $snapshots = [];
+        $quotes = DB::table('index_quotes')
+            ->whereIn('index_code', ['NIFTY_50', 'BSE_SENSEX'])
+            ->get()
+            ->keyBy('index_code');
+
+        foreach (['NIFTY_50', 'BSE_SENSEX'] as $code) {
+            $q = $quotes->get($code);
+            if ($q && is_numeric($q->price) && (float) $q->price > 0) {
+                $snapshots[$code] = [
+                    'price' => (float) $q->price,
+                    'previous_close' => is_numeric($q->previous_close) ? (float) $q->previous_close : null,
+                    'change_percent' => is_numeric($q->change_percent) ? round((float) $q->change_percent, 2) : null,
+                ];
+            } else {
+                $eod = DB::table('indices_prices')
+                    ->where('index_code', $code)
+                    ->where('traded_date', '<=', $dateStr)
+                    ->orderByDesc('traded_date')
+                    ->first();
+                if ($eod && is_numeric($eod->close) && (float) $eod->close > 0) {
+                    $snapshots[$code] = [
+                        'price' => (float) $eod->close,
+                        'previous_close' => is_numeric($eod->prev_close) ? (float) $eod->prev_close : null,
+                        'change_percent' => is_numeric($eod->change_percent) ? round((float) $eod->change_percent, 2) : null,
+                    ];
+                }
+            }
+        }
+
+        return $snapshots;
+    }
+
+    /** @return array{advances: int, declines: int} */
+    private function dailyBreadthSnapshot(Carbon $local): array
+    {
+        $todayStartUtc = $local->copy()->startOfDay()->utc()->format('Y-m-d H:i:s');
+        $advances = DB::table('equity_quotes')
+            ->where('fetched_at', '>=', $todayStartUtc)
+            ->where('change_percent', '>', 0)
+            ->count();
+        $declines = DB::table('equity_quotes')
+            ->where('fetched_at', '>=', $todayStartUtc)
+            ->where('change_percent', '<', 0)
+            ->count();
+
+        return ['advances' => $advances, 'declines' => $declines];
     }
 
     private function insertMarketNudge(

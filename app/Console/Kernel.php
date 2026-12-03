@@ -123,6 +123,18 @@ class Kernel extends ConsoleKernel
             ->runInBackground()
             ->withoutOverlapping(60));
 
+        $this->markScheduled($schedule->command('market:nudges:generate --type=open')
+            ->dailyAt('09:15')
+            ->timezone('Asia/Kolkata')
+            ->runInBackground()
+            ->withoutOverlapping(30));
+
+        $this->markScheduled($schedule->command('market:nudges:generate --type=close')
+            ->dailyAt('15:35')
+            ->timezone('Asia/Kolkata')
+            ->runInBackground()
+            ->withoutOverlapping(30));
+
         $this->markScheduled($schedule->command('market:nudges:generate')
             ->dailyAt('20:45')
             ->timezone('Asia/Kolkata')

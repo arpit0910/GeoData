@@ -7,15 +7,15 @@ use Illuminate\Console\Command;
 
 class GenerateMarketNudgesCommand extends Command
 {
-    protected $signature = 'market:nudges:generate {--type=all : all, ipo, activity, corporate_action, or calendar}';
+    protected $signature = 'market:nudges:generate {--type=all : all, ipo, activity, corporate_action, calendar, open, or close}';
 
-    protected $description = 'Generate deduplicated IPO, institutional activity, corporate action, and calendar nudges';
+    protected $description = 'Generate deduplicated IPO, institutional activity, corporate action, calendar, and market session nudges';
 
     public function handle(MarketNudgeService $nudges): int
     {
         $type = strtolower(trim((string) $this->option('type')));
-        if (!in_array($type, ['all', 'ipo', 'activity', 'corporate_action', 'calendar'], true)) {
-            $this->error('--type must be all, ipo, activity, corporate_action, or calendar.');
+        if (!in_array($type, ['all', 'ipo', 'activity', 'corporate_action', 'calendar', 'open', 'close'], true)) {
+            $this->error('--type must be all, ipo, activity, corporate_action, calendar, open, or close.');
             return self::INVALID;
         }
 
@@ -24,6 +24,8 @@ class GenerateMarketNudgesCommand extends Command
             'activity' => $nudges->generateInstitutionalNudges(),
             'corporate_action' => $nudges->generateCorporateActionNudges(),
             'calendar' => $nudges->generateCalendarNudges(),
+            'open' => $nudges->generateMarketOpenNudge(),
+            'close' => $nudges->generateMarketCloseNudge(),
             default => $nudges->generateAll(),
         };
 
