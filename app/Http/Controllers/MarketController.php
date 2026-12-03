@@ -367,6 +367,59 @@ class MarketController extends Controller
         }
 
         return match ($section) {
+            'indices' => response()->json([
+                'success' => true,
+                'data' => DB::table('indices')
+                    ->join('index_quotes', function ($join) use ($request) {
+                        $join->on('indices.index_code', '=', 'index_quotes.index_code');
+                        if (!$request->boolean('all') && !$request->filled('index_code')) {
+                            $join->where('index_quotes.fetched_at', '>=', now('Asia/Kolkata')->startOfDay()->utc());
+                        }
+                    })
+                    ->when(
+                        $request->filled('index_code'),
+                        fn ($q) => $q->where('indices.index_code', strtoupper(trim((string) $request->input('index_code')))),
+                        fn ($q) => $request->boolean('all') ? $q : $q->whereIn('indices.index_code', ['NIFTY_50', 'BSE_SENSEX'])
+                    )
+                    ->select([
+                        'indices.index_code',
+                        'indices.index_name',
+                        'indices.exchange',
+                        'index_quotes.price',
+                        'index_quotes.previous_close',
+                        'index_quotes.change',
+                        'index_quotes.change_percent',
+                        DB::raw('index_quotes.quoted_at as price_time'),
+                        DB::raw("'live' as price_source"),
+                    ])
+                    ->orderByRaw("CASE indices.index_code WHEN 'NIFTY_50' THEN 0 WHEN 'BSE_SENSEX' THEN 1 ELSE 2 END")
+                    ->orderBy('indices.index_name')
+                    ->get()
+                    ->map(function ($row) {
+                        $price = (float) $row->price;
+                        $prev = (float) $row->previous_close;
+                        $change = $row->change_percent !== null
+                            ? (float) $row->change_percent
+                            : ($prev > 0 ? (($price - $prev) / $prev) * 100 : null);
+                        $netChange = $row->change !== null
+                            ? (float) $row->change
+                            : ($prev > 0 ? ($price - $prev) : null);
+
+                        return [
+                            'index_code' => $row->index_code,
+                            'index_name' => $row->index_name,
+                            'exchange' => $row->exchange,
+                            'price' => $price,
+                            'previous_close' => $prev,
+                            'net_change' => $netChange !== null ? round($netChange, 2) : null,
+                            'change_percent' => $change !== null ? round($change, 2) : null,
+                            'price_time' => $row->price_time ? Carbon::parse($row->price_time, 'UTC')->timezone('Asia/Kolkata')->format('h:i A').' IST' : null,
+                            'price_source' => $row->price_source,
+                        ];
+                    })->values(),
+                'market_status' => $this->getMarketStatus(),
+                'last_sync' => now()->setTimezone('Asia/Kolkata')->format('h:i:s A'),
+            ]),
             'stocks' => response()->json([
                 'success' => true,
                 'data' => $this->getStocksQuery($request)->paginate(

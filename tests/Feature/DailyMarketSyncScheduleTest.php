@@ -35,6 +35,8 @@ class DailyMarketSyncScheduleTest extends TestCase
         $this->assertSame('Asia/Kolkata', $activity->timezone);
         $this->assertStringNotContainsString('equities:sync-upstox-instruments', $schedule);
         $this->assertStringNotContainsString('mf:sync-upstox-daily', $schedule);
+        $this->assertStringNotContainsString('amcs:sync-icons', $schedule);
+        $this->assertStringNotContainsString('equities:sync-icons', $schedule);
         $this->assertStringContainsString('market:rewrite-news --limit=20 --retry', $schedule);
     }
 }

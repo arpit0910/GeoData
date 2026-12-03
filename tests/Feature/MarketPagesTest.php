@@ -379,6 +379,46 @@ class MarketPagesTest extends TestCase
     }
 
     /** @test */
+    public function market_data_endpoint_returns_live_sensex_and_nifty_indices_for_polling(): void
+    {
+        \App\Models\Index::create([
+            'index_code' => 'NIFTY_50',
+            'index_name' => 'NIFTY 50',
+            'exchange' => 'NSE',
+        ]);
+        \App\Models\IndexQuote::create([
+            'index_code' => 'NIFTY_50',
+            'price' => 24500.25,
+            'previous_close' => 24250.00,
+            'change' => 250.25,
+            'change_percent' => 1.03,
+            'quoted_at' => now('UTC'),
+            'fetched_at' => now('UTC'),
+        ]);
+        \App\Models\Index::create([
+            'index_code' => 'BSE_SENSEX',
+            'index_name' => 'BSE SENSEX',
+            'exchange' => 'BSE',
+        ]);
+        \App\Models\IndexQuote::create([
+            'index_code' => 'BSE_SENSEX',
+            'price' => 81250.50,
+            'previous_close' => 80500.00,
+            'change' => 750.50,
+            'change_percent' => 0.93,
+            'quoted_at' => now('UTC'),
+            'fetched_at' => now('UTC'),
+        ]);
+
+        $this->getJson(route('market.data', ['section' => 'indices', 'index_code' => 'BSE_SENSEX']))
+            ->assertOk()
+            ->assertJsonPath('data.0.index_code', 'BSE_SENSEX')
+            ->assertJsonPath('data.0.price', 81250.5)
+            ->assertJsonPath('data.0.net_change', 750.5)
+            ->assertJsonPath('data.0.change_percent', 0.93);
+    }
+
+    /** @test */
     public function mutual_fund_filters_and_sorting_work_together(): void
     {
         foreach ([
