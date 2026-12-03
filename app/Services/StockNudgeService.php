@@ -162,6 +162,52 @@ class StockNudgeService
                     (float) $close, ['volume' => (int) $volume, 'average_volume_20' => round($averageVolume), 'multiple' => round($multiple, 2), 'above_average_percent' => round($aboveAveragePercent, 2)],
                     $date, $date->copy()->setTime(18, 15), null);
             }
+
+            $gapPct = $row->{$exchange.'_gap_pct'};
+            if (is_numeric($gapPct) && abs((float) $gapPct) >= 3.0) {
+                $gap = (float) $gapPct;
+                $direction = $gap > 0 ? 'up' : 'down';
+                $created += $this->store(
+                    $row,
+                    strtoupper($exchange),
+                    'eod',
+                    'gap_'.$direction,
+                    abs($gap) >= 5.0 ? 'significant' : 'notable',
+                    sprintf('%s gapped %s %.2f%%', $this->name($row), $direction, abs($gap)),
+                    sprintf('%s opened %.2f%% %s its previous close on %s.', $this->name($row), abs($gap), $gap > 0 ? 'above' : 'below', strtoupper($exchange)),
+                    (float) $close,
+                    ['gap_percent' => round($gap, 2), 'previous_close' => is_numeric($previousClose) ? (float) $previousClose : null],
+                    $date,
+                    $date->copy()->setTime(18, 15),
+                    null
+                );
+            }
+
+            if (is_numeric($row->nse_close) && (float) $row->nse_close > 0
+                && is_numeric($row->bse_close) && (float) $row->bse_close > 0
+                && is_numeric($row->nse_volume) && (int) $row->nse_volume > 0
+                && is_numeric($row->bse_volume) && (int) $row->bse_volume > 0) {
+                $nseClose = (float) $row->nse_close;
+                $bseClose = (float) $row->bse_close;
+                $spread = abs($nseClose - $bseClose);
+                $spreadPct = ($spread / $nseClose) * 100;
+                if ($spreadPct >= 1.5) {
+                    $created += $this->store(
+                        $row,
+                        'NSE',
+                        'eod',
+                        'nse_bse_spread',
+                        $spreadPct >= 3.0 ? 'significant' : 'notable',
+                        sprintf('%s NSE–BSE spread is %.2f%%', $this->name($row), $spreadPct),
+                        sprintf('%s closed at ₹%s on NSE and ₹%s on BSE (a ₹%s / %.2f%% spread).', $this->name($row), number_format($nseClose, 2), number_format($bseClose, 2), number_format($spread, 2), $spreadPct),
+                        $nseClose,
+                        ['nse_close' => $nseClose, 'bse_close' => $bseClose, 'spread' => round($spread, 4), 'spread_percent' => round($spreadPct, 2)],
+                        $date,
+                        $date->copy()->setTime(18, 15),
+                        null
+                    );
+                }
+            }
         }
 
         return $created;

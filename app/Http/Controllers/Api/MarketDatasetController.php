@@ -19,8 +19,8 @@ class MarketDatasetController extends Controller
     public function nudges(Request $request): JsonResponse
     {
         $type = strtolower(trim((string) $request->input('type', '')));
-        if ($type !== '' && !in_array($type, ['ipo', 'fii', 'dii'], true)) {
-            return response()->json(['success' => false, 'message' => 'type must be ipo, fii, or dii.'], 422);
+        if ($type !== '' && !in_array($type, ['ipo', 'fii', 'dii', 'corporate_action', 'calendar'], true)) {
+            return response()->json(['success' => false, 'message' => 'type must be ipo, fii, dii, corporate_action, or calendar.'], 422);
         }
         foreach (['from', 'to'] as $dateField) {
             if ($request->filled($dateField) && !$this->validDate((string) $request->input($dateField))) {
