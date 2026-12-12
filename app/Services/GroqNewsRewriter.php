@@ -189,7 +189,7 @@ class GroqNewsRewriter
             return compact('title', 'summary');
         } catch (Throwable $exception) {
             $rateLimited = $exception instanceof GroqRateLimitException;
-            $news->forceFill([
+            $failure = [
                 'editorial_status' => $wasPublished
                     ? MarketNews::STATUS_PUBLISHED
                     : ($rateLimited ? MarketNews::STATUS_PENDING : MarketNews::STATUS_FAILED),
@@ -198,7 +198,14 @@ class GroqNewsRewriter
                 'rewrite_retry_at' => $rateLimited
                     ? now()->addSeconds($exception->retryAfterSeconds)
                     : null,
-            ])->save();
+            ];
+            // A thumbnail check can withdraw the story while the provider request is running.
+            $query = MarketNews::query()->whereKey($news->id);
+            if ($wasPublished) {
+                $query->thumbnailCleared();
+            }
+            $query->update($failure);
+            $news->refresh();
 
             throw $exception;
         }

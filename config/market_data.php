@@ -4,6 +4,7 @@ return [
     // Optional CA bundle for installations without a system PHP trust store.
     'ca_bundle' => env('MARKET_DATA_CA_BUNDLE'),
     'amfi_ca_bundle' => env('AMFI_CA_BUNDLE', env('MARKET_DATA_CA_BUNDLE')),
+    'thumbnail_tesseract' => env('MARKET_NEWS_TESSERACT'),
 
     'equity_icons' => [
         'url' => env('EQUITY_ICON_URL', 'https://company-logo.shareperks.in/logo/{isin}/icon.svg'),

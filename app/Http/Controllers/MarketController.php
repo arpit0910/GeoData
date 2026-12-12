@@ -31,9 +31,6 @@ class MarketController extends Controller
         $overview = Cache::remember('website.market.overview', now()->addMinutes(2), function () {
             return [
                 'stats' => $this->getSummaryStats(),
-                'latestNews' => MarketNews::published()
-                    ->select(['id', 'title', 'summary', 'symbol', 'thumbnail', 'article_url', 'published_at'])
-                    ->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get(),
                 'upcomingActions' => CorporateAction::select(['id', 'symbol', 'company_name', 'type', 'name', 'expiry_date'])
                     ->where(function ($query) {
                         $query->whereNull('expiry_date')->orWhere('expiry_date', '>=', now()->toDateString());
@@ -47,7 +44,10 @@ class MarketController extends Controller
             ];
         });
         $overview += ['ipos' => collect(), 'institutionalActivity' => collect()];
-        ['stats' => $stats, 'latestNews' => $latestNews, 'upcomingActions' => $upcomingActions, 'ipos' => $ipos, 'institutionalActivity' => $institutionalActivity] = $overview;
+        ['stats' => $stats, 'upcomingActions' => $upcomingActions, 'ipos' => $ipos, 'institutionalActivity' => $institutionalActivity] = $overview;
+        $latestNews = MarketNews::published()
+            ->select(['id', 'title', 'summary', 'symbol', 'thumbnail', 'article_url', 'published_at'])
+            ->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get();
 
         $indices = Cache::remember('website.market.overview-indices.v1', now()->addSeconds(30), function () {
             return DB::table('indices')
@@ -191,7 +191,7 @@ class MarketController extends Controller
     public function newsDetail(MarketNews $marketNews)
     {
         abort_unless(
-            $marketNews->is_published
+            $marketNews->thumbnail_check === MarketNews::THUMBNAIL_CLEAR && $marketNews->is_published
                 && $marketNews->editorial_status === MarketNews::STATUS_PUBLISHED,
             404
         );
@@ -202,7 +202,7 @@ class MarketController extends Controller
     public function newsThumbnail(MarketNews $marketNews): StreamedResponse
     {
         $path = $marketNews->thumbnailPath();
-        abort_unless($path && Storage::disk('public')->exists($path), 404);
+        abort_unless($marketNews->thumbnail_check === MarketNews::THUMBNAIL_CLEAR && $path && Storage::disk('public')->exists($path), 404);
 
         return Storage::disk('public')->response($path, null, [
             'Cache-Control' => 'public, max-age=2592000, immutable',

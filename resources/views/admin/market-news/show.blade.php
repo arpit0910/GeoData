@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $statusClasses = match($marketNews->editorial_status) {
+    $statusClasses = match($marketNews->thumbnailHoldReason() ? 'failed' : $marketNews->editorial_status) {
         'published' => 'bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-300',
         'ready' => 'bg-purple-100 text-purple-700 dark:bg-purple-500/10 dark:text-purple-300',
         'failed' => 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-300',
@@ -16,13 +16,13 @@
     <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
             <a href="{{ route('admin.market-news.index') }}" class="text-sm font-bold text-amber-600 hover:text-amber-700"><i class="fas fa-arrow-left mr-2"></i>Back to Market News</a>
-            <div class="mt-3 flex flex-wrap items-center gap-3"><h1 class="text-3xl font-black text-gray-900 dark:text-white">Review News #{{ $marketNews->id }}</h1><span class="rounded-full px-3 py-1 text-xs font-bold {{ $statusClasses }}">{{ $marketNews->editorial_status === 'ready' ? 'Ready for approval' : ucfirst($marketNews->editorial_status) }}</span></div>
+            <div class="mt-3 flex flex-wrap items-center gap-3"><h1 class="text-3xl font-black text-gray-900 dark:text-white">Review News #{{ $marketNews->id }}</h1><span class="rounded-full px-3 py-1 text-xs font-bold {{ $statusClasses }}">{{ $marketNews->thumbnailHoldReason() ?? ($marketNews->editorial_status === 'ready' ? 'Ready for approval' : ucfirst($marketNews->editorial_status)) }}</span></div>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ $marketNews->symbol ?: 'No symbol' }} · {{ $marketNews->isin ?: 'No ISIN' }} · {{ $marketNews->published_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') ?: 'No story date' }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <form method="POST" action="{{ route('admin.market-news.regenerate', $marketNews) }}" onsubmit="return confirm('Refresh the source and regenerate this story?');">@csrf<button class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white hover:bg-blue-700"><i class="fas fa-rotate mr-2"></i>{{ $marketNews->rewritten_at ? 'Regenerate' : 'Generate' }}</button></form>
-            @if($marketNews->editorial_status === 'ready')<form method="POST" action="{{ route('admin.market-news.approve', $marketNews) }}">@csrf<button class="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-black text-white hover:bg-green-700"><i class="fas fa-check mr-2"></i>Approve & Publish</button></form>@endif
-            @if(Route::has('admin.market-news.publish-source') && !$marketNews->is_published && $marketNews->original_title && $marketNews->original_summary)<form method="POST" action="{{ route('admin.market-news.publish-source', $marketNews) }}" onsubmit="return confirm('Publish the original title and summary without AI generation?');">@csrf<button class="rounded-xl border border-amber-500 px-4 py-2.5 text-sm font-black text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"><i class="fas fa-upload mr-2"></i>Publish Source Directly</button></form>@endif
+            @if(! $marketNews->thumbnailHoldReason() && $marketNews->editorial_status === 'ready')<form method="POST" action="{{ route('admin.market-news.approve', $marketNews) }}">@csrf<button class="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-black text-white hover:bg-green-700"><i class="fas fa-check mr-2"></i>Approve & Publish</button></form>@endif
+            @if(Route::has('admin.market-news.publish-source') && !$marketNews->thumbnailHoldReason() && !$marketNews->is_published && $marketNews->original_title && $marketNews->original_summary)<form method="POST" action="{{ route('admin.market-news.publish-source', $marketNews) }}" onsubmit="return confirm('Publish the original title and summary without AI generation?');">@csrf<button class="rounded-xl border border-amber-500 px-4 py-2.5 text-sm font-black text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"><i class="fas fa-upload mr-2"></i>Publish Source Directly</button></form>@endif
             @if($marketNews->is_published)<form method="POST" action="{{ route('admin.market-news.unpublish', $marketNews) }}" onsubmit="return confirm('Remove this story from the public website?');">@csrf<button class="rounded-xl bg-gray-700 px-4 py-2.5 text-sm font-black text-white hover:bg-gray-800"><i class="fas fa-eye-slash mr-2"></i>Unpublish</button></form>@endif
         </div>
     </div>

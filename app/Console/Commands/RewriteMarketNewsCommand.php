@@ -6,7 +6,6 @@ use App\Exceptions\GroqRateLimitException;
 use App\Models\MarketNews;
 use App\Services\NvidiaNewsRewriter;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 class RewriteMarketNewsCommand extends Command
@@ -41,7 +40,7 @@ class RewriteMarketNewsCommand extends Command
         ];
 
         $ids = collect($this->option('id'))->map(fn ($id) => (int) $id)->filter()->unique()->values();
-        $items = MarketNews::query()
+        $items = MarketNews::thumbnailCleared()
             ->when(
                 $ids->isNotEmpty(),
                 fn ($query) => $query->whereIn('id', $ids->all()),
@@ -105,12 +104,8 @@ class RewriteMarketNewsCommand extends Command
             throw new \RuntimeException('The generated story did not produce a verified publishable draft.');
         }
 
-        $news->forceFill([
-            'editorial_status' => MarketNews::STATUS_PUBLISHED,
-            'is_published' => true,
-            'reviewed_at' => now(),
-            'reviewed_by' => null,
-        ])->save();
-        Cache::forget('website.market.overview');
+        if (! $news->publishIfThumbnailCleared(null)) {
+            throw new \RuntimeException('Publication held by the thumbnail check.');
+        }
     }
 }

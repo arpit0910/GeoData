@@ -49,6 +49,14 @@ parameters filter the list.
 
 ### News rewriting workflow
 
+Market News checks each new thumbnail for visible “Upstox” text before publication.
+Install Tesseract OCR with English language data on the host running Artisan. Set
+`MARKET_NEWS_TESSERACT` if the executable is outside the system search path.
+Run `php artisan migrate --force` and `php artisan market:check-news-thumbnails`
+to screen existing stories. The scheduler retries unfinished checks hourly.
+A detected match blocks the story across the website, API and publishing tools.
+Stories without a thumbnail or with a clear image follow the usual editorial workflow.
+
 Upstox news is stored as private source material. The scheduled
 `market:rewrite-news` command asks Groq for a low-temperature, structured
 rewrite and stores it on the same `market_news` record. An administrator reviews

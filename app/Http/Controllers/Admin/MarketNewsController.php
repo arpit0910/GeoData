@@ -154,6 +154,9 @@ class MarketNewsController extends Controller
 
     public function approve(Request $request, MarketNews $marketNews): RedirectResponse
     {
+        if ($reason = $marketNews->thumbnailHoldReason()) {
+            return back()->with('error', $reason);
+        }
         if ($marketNews->editorial_status !== MarketNews::STATUS_READY
             || ! $marketNews->rewritten_at
             || trim((string) $marketNews->title) === ''
@@ -161,7 +164,9 @@ class MarketNewsController extends Controller
             return back()->with('error', 'Only a successfully regenerated news draft can be approved.');
         }
 
-        $this->approveDraft($marketNews, $request->user()->id);
+        if (! $marketNews->publishIfThumbnailCleared($request->user()->id)) {
+            return back()->with('error', 'Publication held by the thumbnail check.');
+        }
 
         return back()->with('success', "News #{$marketNews->id} was approved and published.");
     }
@@ -176,7 +181,7 @@ class MarketNewsController extends Controller
         $approved = 0;
 
         DB::transaction(function () use ($ids, $request, &$approved) {
-            $drafts = MarketNews::query()
+            $drafts = MarketNews::thumbnailCleared()
                 ->whereIn('id', $ids)
                 ->where('editorial_status', MarketNews::STATUS_READY)
                 ->whereNotNull('rewritten_at')
@@ -186,8 +191,9 @@ class MarketNewsController extends Controller
                 ->get();
 
             foreach ($drafts as $draft) {
-                $this->approveDraft($draft, $request->user()->id);
-                $approved++;
+                if ($draft->publishIfThumbnailCleared($request->user()->id)) {
+                    $approved++;
+                }
             }
         });
 
@@ -206,21 +212,18 @@ class MarketNewsController extends Controller
 
     public function publishSource(Request $request, MarketNews $marketNews): RedirectResponse
     {
+        if ($reason = $marketNews->thumbnailHoldReason()) {
+            return back()->with('error', $reason);
+        }
         $title = trim((string) ($marketNews->original_title ?: $marketNews->title));
         $summary = trim((string) ($marketNews->original_summary ?: $marketNews->summary));
         if ($title === '' || $summary === '') {
             return back()->with('error', 'The source must include both a title and summary before it can be published directly.');
         }
 
-        $marketNews->forceFill([
-            'title' => $title,
-            'summary' => $summary,
-            'editorial_status' => MarketNews::STATUS_PUBLISHED,
-            'is_published' => true,
-            'reviewed_at' => now(),
-            'reviewed_by' => $request->user()->id,
-        ])->save();
-        Cache::forget('website.market.overview');
+        if (! $marketNews->publishIfThumbnailCleared($request->user()->id, compact('title', 'summary'))) {
+            return back()->with('error', 'Publication held by the thumbnail check.');
+        }
 
         return back()->with('success', "News #{$marketNews->id} was published directly from the source.");
     }
@@ -238,17 +241,6 @@ class MarketNewsController extends Controller
         Cache::forget('website.market.overview');
 
         return back()->with('success', "News #{$marketNews->id} was removed from the public website.");
-    }
-
-    private function approveDraft(MarketNews $marketNews, int $userId): void
-    {
-        $marketNews->forceFill([
-            'editorial_status' => MarketNews::STATUS_PUBLISHED,
-            'is_published' => true,
-            'reviewed_at' => now(),
-            'reviewed_by' => $userId,
-        ])->save();
-        Cache::forget('website.market.overview');
     }
 
     private function regenerateDraft(MarketNews $marketNews, NvidiaNewsRewriter $rewriter): void

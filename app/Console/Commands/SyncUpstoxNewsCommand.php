@@ -11,6 +11,7 @@ use App\Services\UpstoxTokenManager;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class SyncUpstoxNewsCommand extends Command
@@ -178,48 +179,10 @@ class SyncUpstoxNewsCommand extends Command
                     $isin = $article['isin'] ?? null;
                     $symbol = $symbolMap[$article['instrument_key'] ?? ''] ?? null;
 
-                    $originalTitle = trim((string) $article['title']);
-                    $originalSummary = trim((string) ($article['summary'] ?? '')) ?: null;
-                    $sourceHash = hash('sha256', $originalTitle."\n".($originalSummary ?? ''));
-                    $newsQuery = MarketNews::query();
-                    if (! empty($article['article_url'])) {
-                        $newsQuery->where('article_url', $article['article_url']);
-                    } else {
-                        $newsQuery->where('original_title', $originalTitle)->where('isin', $isin);
-                    }
-                    $news = $newsQuery->first() ?: new MarketNews();
-                    $isNew = ! $news->exists;
-                    $sourceChanged = ! $news->exists || ! hash_equals((string) $news->source_hash, $sourceHash);
-
-                    $news->fill([
-                        'isin' => $isin,
-                        'symbol' => $symbol,
-                        'instrument_key' => $article['instrument_key'] ?? null,
-                        'original_title' => $originalTitle,
-                        'original_summary' => $originalSummary,
-                        'source_hash' => $sourceHash,
-                        'thumbnail' => $thumbnails->store($article['thumbnail'] ?? null),
-                        'article_url' => $article['article_url'],
-                        'source' => $article['source'] ?? 'Upstox',
-                        'published_at' => $article['published_at'] ?? now(),
-                        'raw_data' => $article['raw_data'] ?? null,
-                    ]);
-                    if ($sourceChanged) {
-                        $news->fill([
-                            // Keep the source readable internally until NVIDIA creates a draft.
-                            'title' => $originalTitle,
-                            'summary' => $originalSummary,
-                            'editorial_status' => MarketNews::STATUS_PENDING,
-                            'is_published' => false,
-                            'rewrite_model' => null,
-                            'rewrite_version' => null,
-                            'rewrite_error' => null,
-                            'rewritten_at' => null,
-                            'original_content' => null,
-                            'source_fetched_at' => null,
-                        ]);
-                    }
-                    $news->save();
+                    [$news, $isNew, $sourceChanged] = DB::transaction(
+                        fn () => $this->saveArticle($article, $isin, $symbol, $thumbnails)
+                    );
+                    $thumbnails->screenPending($news);
                     if ($isNew) {
                         $created++;
                     } elseif ($sourceChanged) {
@@ -266,5 +229,57 @@ class SyncUpstoxNewsCommand extends Command
         $this->info("News sync complete: {$checkedInstruments}/{$instruments->count()} instruments checked across {$successfulBatches}/{$batches->count()} batches; {$totalFetched} fetched, {$uniqueFetched} unique, {$duplicates} duplicate; {$created} created, {$updated} updated, {$unchanged} unchanged; {$failedBatches} batches failed.");
 
         return $failedBatches > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    private function saveArticle(array $article, ?string $isin, ?string $symbol, MarketNewsThumbnailService $thumbnails): array
+    {
+        $originalTitle = trim((string) $article['title']);
+        $originalSummary = trim((string) ($article['summary'] ?? '')) ?: null;
+        $sourceHash = hash('sha256', $originalTitle."\n".($originalSummary ?? ''));
+        $newsQuery = MarketNews::query()->lockForUpdate();
+        if (! empty($article['article_url'])) {
+            $newsQuery->where('article_url', $article['article_url']);
+        } else {
+            $newsQuery->where('original_title', $originalTitle)->where('isin', $isin);
+        }
+        $news = $newsQuery->first() ?: new MarketNews();
+        $isNew = ! $news->exists;
+        $sourceChanged = ! $news->exists || ! hash_equals((string) $news->source_hash, $sourceHash);
+
+        $thumbnails->prepare($news, $article['thumbnail'] ?? null);
+        $news->fill([
+            'isin' => $isin,
+            'symbol' => $symbol,
+            'instrument_key' => $article['instrument_key'] ?? null,
+            'original_title' => $originalTitle,
+            'original_summary' => $originalSummary,
+            'source_hash' => $sourceHash,
+            'article_url' => $article['article_url'],
+            'source' => $article['source'] ?? 'Upstox',
+            'published_at' => $article['published_at'] ?? now(),
+            'raw_data' => $article['raw_data'] ?? null,
+        ]);
+        if ($sourceChanged) {
+            $news->fill([
+                // Keep the source readable internally until NVIDIA creates a draft.
+                'title' => $originalTitle,
+                'summary' => $originalSummary,
+                'editorial_status' => MarketNews::STATUS_PENDING,
+                'is_published' => false,
+                'rewrite_model' => null,
+                'rewrite_version' => null,
+                'rewrite_error' => null,
+                'rewritten_at' => null,
+                'original_content' => null,
+                'source_fetched_at' => null,
+            ]);
+        }
+        $visibilityChanged = $news->isDirty('thumbnail_check') || $news->isDirty('is_published');
+        $news->save();
+        if ($visibilityChanged && ! $isNew) {
+            DB::afterCommit(fn () => Cache::forget('website.market.overview'));
+        }
+
+        return [$news, $isNew, $sourceChanged];
     }
 }

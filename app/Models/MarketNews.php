@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class MarketNews extends Model
 {
@@ -16,13 +17,20 @@ class MarketNews extends Model
     public const STATUS_PUBLISHED = 'published';
     public const STATUS_FAILED = 'failed';
 
+    public const THUMBNAIL_CLEAR = 'clear';
+    public const THUMBNAIL_PENDING = 'pending';
+    public const THUMBNAIL_BLOCKED = 'blocked';
+
     protected $table = 'market_news';
+
+    protected $attributes = ['thumbnail_check' => self::THUMBNAIL_CLEAR];
 
     /** Provider metadata is internal and must never be serialized to customers. */
     protected $hidden = [
         'instrument_key',
         'source',
         'raw_data',
+        'thumbnail_check',
         'original_title',
         'original_summary',
         'original_content',
@@ -91,8 +99,10 @@ class MarketNews extends Model
 
     public function getThumbnailAttribute(?string $value): ?string
     {
-        return $this->thumbnailPath($value)
-            ? route('market.news.thumbnail', $this)
+        $path = $this->thumbnailPath($value);
+
+        return $path
+            ? route('market.news.thumbnail', ['marketNews' => $this, 'v' => pathinfo($path, PATHINFO_FILENAME)])
             : null;
     }
 
@@ -132,8 +142,37 @@ class MarketNews extends Model
 
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('is_published', true)
+        return $query->thumbnailCleared()->where('is_published', true)
             ->where('editorial_status', self::STATUS_PUBLISHED);
+    }
+
+    public function scopeThumbnailCleared(Builder $query): Builder
+    {
+        return $query->where('thumbnail_check', self::THUMBNAIL_CLEAR);
+    }
+
+    public function thumbnailHoldReason(): ?string
+    {
+        return match ($this->thumbnail_check) {
+            self::THUMBNAIL_CLEAR => null,
+            self::THUMBNAIL_BLOCKED => 'Publication blocked because the thumbnail contains Upstox text.',
+            default => 'Publication is on hold until the thumbnail can be checked.',
+        };
+    }
+
+    public function publishIfThumbnailCleared(?int $reviewer, array $sourceFields = []): bool
+    {
+        $published = self::query()->whereKey($this->id)->thumbnailCleared()->update($sourceFields + [
+            'is_published' => true,
+            'editorial_status' => self::STATUS_PUBLISHED,
+            'reviewed_at' => now(),
+            'reviewed_by' => $reviewer,
+        ]);
+        if ($published) {
+            Cache::forget('website.market.overview');
+        }
+
+        return (bool) $published;
     }
 
     public function scopeForIsin(Builder $query, string $isin): Builder

@@ -156,6 +156,9 @@ class Kernel extends ConsoleKernel
             ->withoutOverlapping(120)
             ->createMutexNameUsing('market-news-sync'), 'market:sync-upstox-news');
 
+        $this->markScheduled($schedule->command('market:check-news-thumbnails')
+            ->hourlyAt(20)->runInBackground()->withoutOverlapping());
+
         // Upstox exposes every corporate-action type through a per-ISIN endpoint.
         // A bounded hourly rotation avoids provider throttling while eventually
         // covering every active equity and prioritising never-checked companies.
