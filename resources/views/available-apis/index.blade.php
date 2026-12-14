@@ -8,12 +8,30 @@
         <div>
             <p class="text-xs font-black uppercase tracking-[0.25em] text-amber-500">Developer Access</p>
             <h1 class="mt-2 text-3xl md:text-4xl font-black text-white">Available APIs</h1>
-            <p class="mt-2 text-gray-400">Free APIs available for onboarding. Other APIs require a paid subscription.</p>
+            <p class="mt-2 text-gray-400">{{ $subscriptionEndpoints ? 'Your plan includes every API category.' : 'Free APIs available for onboarding. Other APIs require a paid subscription.' }}</p>
         </div>
         <a href="{{ route('docs') }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition-colors">
             Open Complete Docs <i class="fas fa-arrow-up-right-from-square ml-2 text-xs"></i>
         </a>
     </div>
+
+    @if($subscriptionEndpoints)
+        <div class="mb-8 space-y-3">
+            @foreach($subscriptionEndpoints as $category => $endpoints)
+                <details class="rounded-xl border border-gray-800 bg-gray-900/40">
+                    <summary class="cursor-pointer px-6 py-4 font-bold text-white">{{ $category }} ({{ count($endpoints) }})</summary>
+                    <ul class="divide-y divide-gray-800">
+                        @foreach($endpoints as $endpoint)
+                            <li class="flex items-baseline gap-3 px-6 py-2">
+                                <span class="text-xs font-bold text-blue-400">{{ $endpoint['method'] }}</span>
+                                <code class="break-all text-sm text-white">{{ $endpoint['path'] }}</code>
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endforeach
+        </div>
+    @endif
 
     @if(count($availableApiDocs))
         <div class="grid grid-cols-1 gap-5">

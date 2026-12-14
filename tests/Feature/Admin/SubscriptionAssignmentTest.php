@@ -55,6 +55,26 @@ class SubscriptionAssignmentTest extends TestCase
         $this->assertDatabaseCount('transaction_histories', 0);
     }
 
+    public function test_saving_all_in_one_benefits_preserves_its_api_access_assignment(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $plan = Plan::where('name', 'All in one')->where('billing_cycle', 'monthly')->firstOrFail();
+        $benefitIds = $plan->benefitItems()
+            ->whereIn('name', ['All API categories', 'Unlimited access'])
+            ->pluck('benefits.id');
+
+        $this->actingAs($admin)->put(route('plans.update', $plan), [
+            'name' => $plan->name,
+            'amount' => $plan->amount,
+            'billing_cycle' => $plan->billing_cycle,
+            'api_hits_limit' => '',
+            'benefit_ids' => $benefitIds->all(),
+        ])->assertSessionHasNoErrors()->assertRedirect(route('plans.index'));
+
+        $this->assertSame(2, $plan->benefitItems()->count());
+        $this->assertTrue($plan->features()->where('key', SubscriptionFeature::MODULE_ALL_API)->exists());
+    }
+
     public function test_subscription_catalog_seeder_is_idempotent(): void
     {
         $this->seed(SubscriptionCatalogSeeder::class);

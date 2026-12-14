@@ -153,7 +153,7 @@ class PlanController extends Controller
 
         $plan->update($data);
 
-        if ($this->featureTablesReady()) {
+        if ($request->has('feature_ids') && $this->featureTablesReady()) {
             $plan->features()->sync($request->input('feature_ids', []));
         }
 

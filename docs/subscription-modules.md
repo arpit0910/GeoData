@@ -52,8 +52,9 @@ The middleware allows access when:
 - the user has a subscription
 - the subscription status is `active`
 - the subscription is not expired
-- the plan contains the requested module
-- or the plan contains `all_api`
+- the plan includes the requested module, includes `all_api`, or is the All in One plan
+
+All in One includes every current and future API category, even if the plan has no saved feature assignments. Customers with full access can browse the subscription endpoints on the Available APIs page.
 
 If access is denied, the API returns a `403 Forbidden` response describing the required module.
 

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\SubscriptionFeature;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 class ApiAccessController extends Controller
 {
@@ -19,6 +21,9 @@ class ApiAccessController extends Controller
         $plan = $subscription?->plan;
         $canUse = fn (string $feature): bool => $plan?->hasFeature($feature) ?? false;
         $isFreePlan = $plan && (float) $plan->amount <= 0;
+        $subscriptionEndpoints = $canUse(SubscriptionFeature::MODULE_ALL_API)
+            ? $this->subscriptionEndpoints()
+            : [];
         $availableApiDocs = [];
 
         if ($isFreePlan || $canUse(SubscriptionFeature::MODULE_INDIA_PINCODE_API)) {
@@ -47,6 +52,32 @@ class ApiAccessController extends Controller
             ];
         }
 
-        return view('available-apis.index', compact('subscription', 'plan', 'availableApiDocs'));
+        return view('available-apis.index', compact('subscription', 'plan', 'availableApiDocs', 'subscriptionEndpoints'));
+    }
+
+    private function subscriptionEndpoints(): array
+    {
+        $featureNames = SubscriptionFeature::pluck('name', 'key');
+        $groups = [];
+
+        foreach (Route::getRoutes() as $route) {
+            foreach ($route->middleware() as $middleware) {
+                if ($middleware !== 'subscription' && !str_starts_with($middleware, 'subscription:')) {
+                    continue;
+                }
+
+                $key = Str::after($middleware, ':');
+                $category = $middleware === 'subscription' ? 'General' : ($featureNames[$key] ?? Str::headline($key));
+                $groups[$category][] = [
+                    'method' => implode(', ', array_diff($route->methods(), ['HEAD'])),
+                    'path' => '/'.$route->uri(),
+                ];
+                break;
+            }
+        }
+
+        ksort($groups);
+
+        return $groups;
     }
 }

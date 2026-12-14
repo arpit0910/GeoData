@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class Plan extends Model
 {
@@ -48,6 +49,12 @@ class Plan extends Model
 
     public function hasFeature(string $featureKey): bool
     {
+        // All in One includes every category even when its feature assignments are incomplete.
+        $name = Str::squish(str_replace('-', ' ', (string) $this->name));
+        if (strcasecmp($name, 'All in one') === 0) {
+            return true;
+        }
+
         if ($this->relationLoaded('features')) {
             $featureKeys = $this->features->pluck('key');
         } else {

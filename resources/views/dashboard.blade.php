@@ -571,6 +571,7 @@
                             'color' => 'rose',
                             'items' => [
                                 ['method' => 'GET', 'path' => '/api/v1/equities', 'description' => 'Browse equity market data.', 'anchor' => 'list-equities'],
+                                ['method' => 'GET', 'path' => '/api/v1/nudges/isin/{isin}', 'description' => 'Look up stock nudges by ISIN.', 'anchor' => 'stock-nudges-api'],
                                 ['method' => 'GET', 'path' => '/api/v1/mf/list', 'description' => 'Browse mutual fund data.', 'anchor' => 'mf-list'],
                             ],
                         ];
