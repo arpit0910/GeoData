@@ -315,6 +315,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->name('admin.market-news.bulk-regenerate');
     Route::get('admin/market-news/{marketNews}', [MarketNewsController::class, 'show'])
         ->name('admin.market-news.show');
+    Route::post('admin/market-news/{marketNews}/thumbnail', [MarketNewsController::class, 'uploadThumbnail'])
+        ->name('admin.market-news.thumbnail');
     Route::post('admin/market-news/{marketNews}/regenerate', [MarketNewsController::class, 'regenerate'])
         ->name('admin.market-news.regenerate');
     Route::post('admin/market-news/{marketNews}/approve', [MarketNewsController::class, 'approve'])

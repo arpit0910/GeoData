@@ -6,6 +6,7 @@ use App\Exceptions\GroqRateLimitException;
 use App\Http\Controllers\Controller;
 use App\Models\MarketNews;
 use App\Services\NvidiaNewsRewriter;
+use App\Services\MarketNewsThumbnailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +63,22 @@ class MarketNewsController extends Controller
     public function show(MarketNews $marketNews): View
     {
         return view('admin.market-news.show', compact('marketNews'));
+    }
+
+    public function uploadThumbnail(Request $request, MarketNews $marketNews, MarketNewsThumbnailService $thumbnails): RedirectResponse
+    {
+        $request->validate([
+            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120', 'dimensions:max_width=6000,max_height=6000'],
+        ]);
+        try {
+            $thumbnails->upload($marketNews, $request->file('thumbnail'));
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            report($exception);
+            return back()->withErrors(['thumbnail' => 'The thumbnail could not be saved. Please try again.']);
+        }
+        return back()->with('success', 'Thumbnail saved. This image will be used for the story.');
     }
 
     public function regenerate(MarketNews $marketNews, NvidiaNewsRewriter $rewriter): RedirectResponse|JsonResponse

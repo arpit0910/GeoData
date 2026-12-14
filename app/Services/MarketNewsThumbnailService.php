@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Throwable;
 
@@ -23,6 +25,9 @@ class MarketNewsThumbnailService
     /** Called before the importer replaces the previous provider metadata. */
     public function prepare(MarketNews $news, ?string $url): void
     {
+        if ($news->thumbnail_is_custom) {
+            return;
+        }
         $url = trim((string) $url);
         if ($url === '') {
             if ($news->thumbnail_check === MarketNews::THUMBNAIL_PENDING && $news->thumbnailPath()) {
@@ -35,6 +40,49 @@ class MarketNewsThumbnailService
         } elseif ($url !== $this->sourceUrl($news)) {
             $news->thumbnail = null;
             $news->thumbnail_check = MarketNews::THUMBNAIL_PENDING;
+        }
+    }
+
+    public function upload(MarketNews $news, UploadedFile $image): void
+    {
+        // Editors can supply an image even on hosts without an OCR runtime.
+        // Reject a detected wordmark before replacing their current image.
+        $blocked = false;
+        try {
+            if ($this->detector->isAvailable()) {
+                $blocked = $this->detector->containsUpstox($image->get());
+            }
+        } catch (Throwable $exception) {
+            Log::warning('Manual news thumbnail could not be screened.', ['news_id' => $news->id, 'reason' => $exception->getMessage()]);
+        }
+        if ($blocked) {
+            throw ValidationException::withMessages(['thumbnail' => 'This image contains Upstox text. Please choose another image.']);
+        }
+
+        $disk = Storage::disk('public');
+        $path = $image->store('news-thumbnails/uploads', 'public');
+        if (! $path) {
+            throw new RuntimeException('Could not save the thumbnail. Please try again.');
+        }
+        try {
+            $previous = DB::transaction(function () use ($news, $path) {
+                $current = MarketNews::query()->lockForUpdate()->findOrFail($news->id);
+                $previous = $current->thumbnailPath();
+                $current->forceFill([
+                    'thumbnail' => $path,
+                    'thumbnail_check' => MarketNews::THUMBNAIL_CLEAR,
+                    'thumbnail_is_custom' => true,
+                ])->save();
+                DB::afterCommit(fn () => Cache::forget('website.market.overview'));
+                return $previous;
+            });
+        } catch (Throwable $exception) {
+            $disk->delete($path);
+            throw $exception;
+        }
+        if ($previous && str_starts_with($previous, 'news-thumbnails/uploads/')
+            && ! MarketNews::where('thumbnail', $previous)->exists()) {
+            $disk->delete($previous);
         }
     }
 

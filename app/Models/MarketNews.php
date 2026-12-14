@@ -31,6 +31,7 @@ class MarketNews extends Model
         'source',
         'raw_data',
         'thumbnail_check',
+        'thumbnail_is_custom',
         'original_title',
         'original_summary',
         'original_content',
@@ -73,6 +74,7 @@ class MarketNews extends Model
     ];
 
     protected $casts = [
+        'thumbnail_is_custom' => 'boolean',
         'published_at' => 'datetime',
         'raw_data' => 'array',
         'is_published' => 'boolean',
