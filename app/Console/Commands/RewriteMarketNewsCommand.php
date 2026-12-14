@@ -40,7 +40,7 @@ class RewriteMarketNewsCommand extends Command
         ];
 
         $ids = collect($this->option('id'))->map(fn ($id) => (int) $id)->filter()->unique()->values();
-        $items = MarketNews::thumbnailCleared()
+        $items = MarketNews::query()
             ->when(
                 $ids->isNotEmpty(),
                 fn ($query) => $query->whereIn('id', $ids->all()),
@@ -104,8 +104,8 @@ class RewriteMarketNewsCommand extends Command
             throw new \RuntimeException('The generated story did not produce a verified publishable draft.');
         }
 
-        if (! $news->publishIfThumbnailCleared(null)) {
-            throw new \RuntimeException('Publication held by the thumbnail check.');
+        if (! $news->publishArticle(null)) {
+            throw new \RuntimeException('The story could not be published.');
         }
     }
 }

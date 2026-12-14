@@ -164,8 +164,8 @@ class MarketNewsController extends Controller
             return back()->with('error', 'Only a successfully regenerated news draft can be approved.');
         }
 
-        if (! $marketNews->publishIfThumbnailCleared($request->user()->id)) {
-            return back()->with('error', 'Publication held by the thumbnail check.');
+        if (! $marketNews->publishArticle($request->user()->id)) {
+            return back()->with('error', 'The story could not be published.');
         }
 
         return back()->with('success', "News #{$marketNews->id} was approved and published.");
@@ -181,7 +181,7 @@ class MarketNewsController extends Controller
         $approved = 0;
 
         DB::transaction(function () use ($ids, $request, &$approved) {
-            $drafts = MarketNews::thumbnailCleared()
+            $drafts = MarketNews::query()
                 ->whereIn('id', $ids)
                 ->where('editorial_status', MarketNews::STATUS_READY)
                 ->whereNotNull('rewritten_at')
@@ -191,7 +191,7 @@ class MarketNewsController extends Controller
                 ->get();
 
             foreach ($drafts as $draft) {
-                if ($draft->publishIfThumbnailCleared($request->user()->id)) {
+                if ($draft->publishArticle($request->user()->id)) {
                     $approved++;
                 }
             }
@@ -221,8 +221,8 @@ class MarketNewsController extends Controller
             return back()->with('error', 'The source must include both a title and summary before it can be published directly.');
         }
 
-        if (! $marketNews->publishIfThumbnailCleared($request->user()->id, compact('title', 'summary'))) {
-            return back()->with('error', 'Publication held by the thumbnail check.');
+        if (! $marketNews->publishArticle($request->user()->id, compact('title', 'summary'))) {
+            return back()->with('error', 'The story could not be published.');
         }
 
         return back()->with('success', "News #{$marketNews->id} was published directly from the source.");

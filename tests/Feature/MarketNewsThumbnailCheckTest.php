@@ -16,7 +16,7 @@ class MarketNewsThumbnailCheckTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_sync_blocks_branded_pixels_and_continues_with_the_rest_of_the_feed(): void
+    public function test_sync_removes_branded_images_without_holding_any_story(): void
     {
         Storage::fake('public');
         config([
@@ -49,12 +49,13 @@ class MarketNewsThumbnailCheckTest extends TestCase
             };
         });
         $ocr = $this->mock(ThumbnailTextDetector::class);
+        $ocr->shouldReceive('isAvailable')->andReturn(true);
         $ocr->shouldReceive('containsUpstox')->once()->with($png)->andReturn(true);
         $ocr->shouldReceive('containsUpstox')->twice()->with($png.'clean')->andReturn(false);
 
         $this->artisan('market:sync-upstox-news', ['--all' => true])->assertSuccessful();
         $news = MarketNews::orderBy('id')->get();
-        $this->assertSame(['blocked', 'clear', 'clear', 'pending'], $news->pluck('thumbnail_check')->all());
+        $this->assertSame(['blocked', 'clear', 'clear', 'clear'], $news->pluck('thumbnail_check')->all());
         $this->assertNull($news[0]->getRawOriginal('thumbnail'));
         $this->assertCount(1, Storage::disk('public')->allFiles('news-thumbnails'));
 
@@ -63,8 +64,8 @@ class MarketNewsThumbnailCheckTest extends TestCase
             $this->post(route('admin.market-news.publish-source', $story))
                 ->assertSessionHas($story->thumbnailHoldReason() ? 'error' : 'success');
         }
-        $this->getJson('/api/v1/market/news')->assertOk()->assertJsonCount(2, 'data');
-        $this->get(route('market.news.show', $news[0]))->assertNotFound();
+        $this->getJson('/api/v1/market/news')->assertOk()->assertJsonCount(4, 'data');
+        $this->get(route('market.news.show', $news[0]))->assertOk();
         $this->get(route('market.news.thumbnail', $news[0]))->assertNotFound();
 
         $this->artisan('market:sync-upstox-news', ['--all' => true])->assertSuccessful();
@@ -78,7 +79,7 @@ class MarketNewsThumbnailCheckTest extends TestCase
         $this->assertTrue(MarketNews::published()->whereKey($news[0]->id)->exists());
     }
 
-    public function test_legacy_shared_image_is_removed_and_all_publication_paths_respect_the_result(): void
+    public function test_legacy_shared_image_is_removed_without_blocking_publication(): void
     {
         Storage::fake('public');
         $path = 'news-thumbnails/legacy.png';
@@ -92,24 +93,26 @@ class MarketNewsThumbnailCheckTest extends TestCase
         $blocked->forceFill(['thumbnail' => $path, 'thumbnail_check' => 'pending'])->save();
         $clean = $this->draft('Clean news');
         $auto = $this->draft('Automatic news');
-        $this->get(route('market.news.show', $published))->assertNotFound();
+        $this->get(route('market.news.show', $published))->assertOk();
         $this->get(route('market.news.thumbnail', $published))->assertNotFound();
-        $this->mock(ThumbnailTextDetector::class)->shouldReceive('containsUpstox')->once()->andReturn(true);
+        $ocr = $this->mock(ThumbnailTextDetector::class);
+        $ocr->shouldReceive('isAvailable')->andReturn(true);
+        $ocr->shouldReceive('containsUpstox')->once()->andReturn(true);
         $this->artisan('market:check-news-thumbnails')->assertSuccessful();
         Storage::disk('public')->assertMissing($path);
-        $this->assertFalse($published->fresh()->is_published);
+        $this->assertTrue($published->fresh()->is_published);
         $this->assertSame('blocked', $blocked->fresh()->thumbnail_check);
 
         $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $this->post(route('admin.market-news.approve', $blocked))->assertSessionHas('error');
+        $this->post(route('admin.market-news.approve', $blocked))->assertSessionHas('success');
         $this->post(route('admin.market-news.bulk-approve'), ['news_ids' => [$clean->id, $blocked->id]])
             ->assertSessionHas('success');
-        $this->artisan('market:rewrite-news', ['--id' => [$blocked->id, $auto->id]])->assertSuccessful();
-        $this->assertSame([$clean->id, $auto->id], MarketNews::published()->orderBy('id')->pluck('id')->all());
-        $this->assertFalse($blocked->publishIfThumbnailCleared(null));
+        $this->artisan('market:rewrite-news', ['--id' => [$auto->id]])->assertSuccessful();
+        $this->assertSame([$published->id, $blocked->id, $clean->id, $auto->id], MarketNews::published()->orderBy('id')->pluck('id')->all());
+        $this->assertTrue($blocked->publishArticle(null));
     }
 
-    public function test_failed_ocr_retries_without_storing_the_image_and_restores_a_clean_live_story(): void
+    public function test_failed_ocr_publishes_without_an_image_and_does_not_retry_forever(): void
     {
         Storage::fake('public');
         $news = $this->draft('Already published');
@@ -119,13 +122,30 @@ class MarketNewsThumbnailCheckTest extends TestCase
         ])->save();
         Http::fake(['*' => Http::response($this->png())]);
         $ocr = $this->mock(ThumbnailTextDetector::class);
-        $ocr->shouldReceive('containsUpstox')->once()->ordered()->andThrow(new \RuntimeException('OCR unavailable'));
-        $ocr->shouldReceive('containsUpstox')->once()->ordered()->andReturn(false);
-        $this->artisan('market:check-news-thumbnails')->assertFailed();
-        $this->assertSame('pending', $news->fresh()->thumbnail_check);
+        $ocr->shouldReceive('isAvailable')->andReturn(true);
+        $ocr->shouldReceive('containsUpstox')->once()->andThrow(new \RuntimeException('OCR unavailable'));
+        $this->artisan('market:check-news-thumbnails')->assertSuccessful();
+        $this->assertSame('clear', $news->fresh()->thumbnail_check);
+        $this->assertNull($news->fresh()->thumbnail);
         $this->assertSame([], Storage::disk('public')->allFiles());
         $this->artisan('market:check-news-thumbnails')->assertSuccessful();
         $this->assertTrue(MarketNews::published()->whereKey($news->id)->exists());
+    }
+
+    public function test_missing_ocr_binary_skips_the_image_download_and_allows_scheduled_publication(): void
+    {
+        Storage::fake('public');
+        $news = $this->draft('Ready without OCR');
+        $news->forceFill(['thumbnail_check' => 'pending', 'raw_data' => ['thumbnail' => 'https://provider.test/a.png']])->save();
+        Http::fake();
+        $ocr = $this->mock(ThumbnailTextDetector::class);
+        $ocr->shouldReceive('isAvailable')->once()->andReturn(false);
+        $ocr->shouldNotReceive('containsUpstox');
+        $this->artisan('market:check-news-thumbnails')->assertSuccessful();
+        $this->artisan('market:rewrite-news', ['--id' => [$news->id]])->assertSuccessful();
+        $this->assertTrue($news->fresh()->is_published);
+        $this->assertNull($news->fresh()->thumbnail);
+        Http::assertNothingSent();
     }
 
     private function draft(string $title): MarketNews

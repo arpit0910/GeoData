@@ -104,6 +104,8 @@ class UpstoxNewsSyncTest extends TestCase
 
     public function test_news_sync_stores_thumbnail_locally_and_api_returns_its_accessible_url(): void
     {
+        $detector = $this->mock(\App\Services\ThumbnailTextDetector::class);
+        $detector->shouldReceive('isAvailable')->andReturn(true);
         Storage::fake('public');
         config([
             'market_data.upstox.access_token' => 'test-access-token',
@@ -121,7 +123,7 @@ class UpstoxNewsSyncTest extends TestCase
             'updated_at' => now(),
         ]);
         $image = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true);
-        $this->mock(ThumbnailTextDetector::class)->shouldReceive('containsUpstox')->once()->with($image)->andReturn(false);
+        $detector->shouldReceive('containsUpstox')->once()->with($image)->andReturn(false);
 
         Http::fake(function (Request $request) use ($isin, $image) {
             if ($request->url() === 'https://images.provider.test/story.png') {

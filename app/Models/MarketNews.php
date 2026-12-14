@@ -99,6 +99,9 @@ class MarketNews extends Model
 
     public function getThumbnailAttribute(?string $value): ?string
     {
+        if ($this->thumbnail_check !== self::THUMBNAIL_CLEAR) {
+            return null;
+        }
         $path = $this->thumbnailPath($value);
 
         return $path
@@ -142,27 +145,19 @@ class MarketNews extends Model
 
     public function scopePublished(Builder $query): Builder
     {
-        return $query->thumbnailCleared()->where('is_published', true)
+        return $query->where('is_published', true)
             ->where('editorial_status', self::STATUS_PUBLISHED);
-    }
-
-    public function scopeThumbnailCleared(Builder $query): Builder
-    {
-        return $query->where('thumbnail_check', self::THUMBNAIL_CLEAR);
     }
 
     public function thumbnailHoldReason(): ?string
     {
-        return match ($this->thumbnail_check) {
-            self::THUMBNAIL_CLEAR => null,
-            self::THUMBNAIL_BLOCKED => 'Publication blocked because the thumbnail contains Upstox text.',
-            default => 'Publication is on hold until the thumbnail can be checked.',
-        };
+        // Thumbnail screening controls the image, never article publication.
+        return null;
     }
 
-    public function publishIfThumbnailCleared(?int $reviewer, array $sourceFields = []): bool
+    public function publishArticle(?int $reviewer, array $sourceFields = []): bool
     {
-        $published = self::query()->whereKey($this->id)->thumbnailCleared()->update($sourceFields + [
+        $published = self::query()->whereKey($this->id)->update($sourceFields + [
             'is_published' => true,
             'editorial_status' => self::STATUS_PUBLISHED,
             'reviewed_at' => now(),

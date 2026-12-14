@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\MarketNews;
+use App\Support\TlsCaBundle;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
@@ -43,6 +45,9 @@ class MarketNewsThumbnailService
         }
 
         try {
+            if (! $this->detector->isAvailable()) {
+                return $this->discardPendingThumbnail($news);
+            }
             $news->refresh(); // Another story in this batch may have shared a rejected file.
             if ($news->thumbnail_check !== MarketNews::THUMBNAIL_PENDING) {
                 return $news->thumbnail_check;
@@ -81,10 +86,6 @@ class MarketNewsThumbnailService
                     $stories->update([
                         'thumbnail' => null,
                         'thumbnail_check' => MarketNews::THUMBNAIL_BLOCKED,
-                        'is_published' => false,
-                        'editorial_status' => DB::raw("CASE WHEN editorial_status <> 'published' THEN editorial_status WHEN rewritten_at IS NULL THEN 'pending' ELSE 'ready' END"),
-                        'reviewed_by' => null,
-                        'reviewed_at' => null,
                     ]);
                     if ($path && ! $disk->delete($path)) {
                         throw new RuntimeException('Could not remove a blocked thumbnail from storage.');
@@ -105,10 +106,29 @@ class MarketNewsThumbnailService
                 return $status;
             });
         } catch (Throwable $exception) {
-            report($exception);
-
-            return MarketNews::THUMBNAIL_PENDING;
+            Log::warning('News thumbnail omitted; article publication remains available.', [
+                'news_id' => $news->id, 'reason' => $exception->getMessage(),
+            ]);
+            // Image failures must never hold an article or roll back ingestion.
+            // Only clear the image we attempted; a newer sync may have replaced it.
+            return $this->discardPendingThumbnail($news);
         }
+    }
+
+    private function discardPendingThumbnail(MarketNews $news): string
+    {
+        return DB::transaction(function () use ($news) {
+            $current = MarketNews::query()->lockForUpdate()->findOrFail($news->id);
+            if ($current->thumbnail_check === MarketNews::THUMBNAIL_PENDING
+                && $this->sourceUrl($current) === $this->sourceUrl($news)
+                && $current->thumbnailPath() === $news->thumbnailPath()) {
+                $current->thumbnail = null;
+                $current->thumbnail_check = MarketNews::THUMBNAIL_CLEAR;
+                $current->save();
+                DB::afterCommit(fn () => Cache::forget('website.market.overview'));
+            }
+            return $current->thumbnail_check;
+        });
     }
 
     private function sourceUrl(MarketNews $news): string
@@ -127,7 +147,9 @@ class MarketNewsThumbnailService
             || ! in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
             throw new RuntimeException('No usable thumbnail source for the pending image check.');
         }
-        $response = Http::accept('image/*')->connectTimeout(5)->timeout(15)->get($url)->throw();
+        $response = Http::accept('image/*')->connectTimeout(5)->timeout(15)
+            ->withOptions(['verify' => TlsCaBundle::resolve(config('market_data.ca_bundle'))])
+            ->get($url)->throw();
 
         return $response->body();
     }

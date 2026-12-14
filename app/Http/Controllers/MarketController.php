@@ -46,7 +46,7 @@ class MarketController extends Controller
         $overview += ['ipos' => collect(), 'institutionalActivity' => collect()];
         ['stats' => $stats, 'upcomingActions' => $upcomingActions, 'ipos' => $ipos, 'institutionalActivity' => $institutionalActivity] = $overview;
         $latestNews = MarketNews::published()
-            ->select(['id', 'title', 'summary', 'symbol', 'thumbnail', 'article_url', 'published_at'])
+            ->select(['id', 'title', 'summary', 'symbol', 'thumbnail', 'thumbnail_check', 'article_url', 'published_at'])
             ->orderByDesc('published_at')->orderByDesc('id')->limit(3)->get();
 
         $indices = Cache::remember('website.market.overview-indices.v1', now()->addSeconds(30), function () {
@@ -176,7 +176,7 @@ class MarketController extends Controller
     {
         $search = trim((string) $request->input('search'));
         $news = MarketNews::published()
-            ->select(['id', 'isin', 'symbol', 'title', 'summary', 'thumbnail', 'article_url', 'published_at'])
+            ->select(['id', 'isin', 'symbol', 'title', 'summary', 'thumbnail', 'thumbnail_check', 'article_url', 'published_at'])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($nested) use ($search) {
                     $nested->where('title', 'like', "%{$search}%")
@@ -191,7 +191,7 @@ class MarketController extends Controller
     public function newsDetail(MarketNews $marketNews)
     {
         abort_unless(
-            $marketNews->thumbnail_check === MarketNews::THUMBNAIL_CLEAR && $marketNews->is_published
+            $marketNews->is_published
                 && $marketNews->editorial_status === MarketNews::STATUS_PUBLISHED,
             404
         );

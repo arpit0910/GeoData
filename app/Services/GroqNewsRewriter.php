@@ -199,11 +199,7 @@ class GroqNewsRewriter
                     ? now()->addSeconds($exception->retryAfterSeconds)
                     : null,
             ];
-            // A thumbnail check can withdraw the story while the provider request is running.
             $query = MarketNews::query()->whereKey($news->id);
-            if ($wasPublished) {
-                $query->thumbnailCleared();
-            }
             $query->update($failure);
             $news->refresh();
 
