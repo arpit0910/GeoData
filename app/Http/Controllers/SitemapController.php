@@ -27,7 +27,13 @@ class SitemapController extends Controller
             ['route' => 'terms', 'changefreq' => 'yearly', 'priority' => '0.3'],
         ];
 
+        foreach (array_keys(config('solutions')) as $slug) {
+            $pages[] = ['route' => 'solutions.show', 'params' => [$slug], 'changefreq' => 'weekly', 'priority' => '0.9'];
+        }
+
         $lastModified = collect([
+            config_path('solutions.php'),
+            resource_path('views/website/solution.blade.php'),
             base_path('routes/web.php'),
             resource_path('views/layouts/public.blade.php'),
             resource_path('views/website/home.blade.php'),

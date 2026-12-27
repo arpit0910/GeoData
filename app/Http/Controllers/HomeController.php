@@ -4,33 +4,28 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Faq;
-use App\Models\Plan;
+use App\Services\PublicPlanCatalog;
 use App\Models\WebsiteQuery;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(PublicPlanCatalog $catalog)
     {
         $faqs = Faq::where('visibility', 'website')->where('status', 1)->orderBy('order')->get();
-        $activePlans = Plan::query()
-            ->where('status', 1)
-            ->with('benefitItems')
-            ->orderBy('amount')
-            ->get();
-        $homepagePlans = $activePlans->where('billing_cycle', 'monthly')->values();
-        $yearlyPlansByName = $activePlans->where('billing_cycle', 'yearly')->keyBy('name');
-        $homepageActiveSubscription = auth()->check()
-            ? auth()->user()->subscriptions()->active()->unexpired()->first()
-            : null;
-        $temporaryCheckoutEnabled = (bool) config('services.subscriptions.temporary_checkout_enabled', true);
+        return view('website.home', compact('faqs') + $catalog->data());
+    }
 
-        return view('website.home', compact(
-            'faqs',
-            'homepagePlans',
-            'yearlyPlansByName',
-            'homepageActiveSubscription',
-            'temporaryCheckoutEnabled'
-        ));
+    public function solution(string $slug, PublicPlanCatalog $catalog)
+    {
+        $solution = config('solutions')[$slug] ?? null;
+        abort_unless($solution, 404);
+
+        $upcoming = $solution['upcoming'] ?? false;
+        return view('website.solution', [
+            'slug' => $slug,
+            'solution' => $solution,
+            'upcoming' => $upcoming,
+        ] + ($upcoming ? [] : $catalog->data($solution)));
     }
 
     public function landingV1()
@@ -89,7 +84,14 @@ class HomeController extends Controller
 
     public function status()
     {
-        return view('website.status');
+        try {
+            $connected = (bool) \Illuminate\Support\Facades\DB::selectOne('SELECT 1 AS connected');
+        } catch (\Throwable $error) {
+            report($error);
+            $connected = false;
+        }
+
+        return view('website.status', compact('connected'));
     }
 
     public function privacy()

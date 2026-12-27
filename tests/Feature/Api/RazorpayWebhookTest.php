@@ -46,6 +46,23 @@ class RazorpayWebhookTest extends TestCase
         $this->user->update(['plan_id' => $this->paidPlan->id]);
     }
 
+    private function signedWebhook(array $payload)
+    {
+        config(['services.razorpay.webhook_secret' => 'test-webhook']);
+        return $this->postJson('/api/v1/webhooks/razorpay', $payload, [
+            'X-Razorpay-Signature' => hash_hmac('sha256', json_encode($payload), 'test-webhook'),
+        ]);
+    }
+
+    public function test_webhook_requires_configured_secret_and_signature(): void
+    {
+        config(['services.razorpay.webhook_secret' => null]);
+        $this->postJson('/api/v1/webhooks/razorpay')->assertStatus(503);
+        config(['services.razorpay.webhook_secret' => 'test-webhook']);
+        $this->postJson('/api/v1/webhooks/razorpay')->assertStatus(400);
+        $this->postJson('/api/v1/webhooks/razorpay', [], ['X-Razorpay-Signature' => 'invalid'])->assertStatus(400);
+    }
+
     /** @test */
     public function it_handles_subscription_charged_webhook_success()
     {
@@ -70,7 +87,7 @@ class RazorpayWebhookTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('/api/v1/webhooks/razorpay', $payload);
+        $response = $this->signedWebhook($payload);
 
         $response->assertStatus(200);
 
@@ -106,7 +123,7 @@ class RazorpayWebhookTest extends TestCase
             ]
         ];
 
-        $response = $this->postJson('/api/v1/webhooks/razorpay', $payload);
+        $response = $this->signedWebhook($payload);
 
         $response->assertStatus(200);
 

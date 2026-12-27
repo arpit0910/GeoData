@@ -2,7 +2,7 @@
 @section('title', 'Terms of Service - SetuGeo API')
 
 @section('content')
-<div class="relative overflow-hidden pt-32 pb-20">
+<div class="relative overflow-hidden pt-16 pb-20">
     <!-- Background Accents -->
     <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] pointer-events-none z-0">
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-amber-500/10 blur-[120px] rounded-full"></div>
@@ -12,14 +12,14 @@
         <!-- Header -->
         <div class="text-center mb-16">
             <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-4">
-                Terms of <span class="text-gradient">Service</span>
+                Terms of <span class="text-amber-400">Service</span>
             </h1>
             <p class="text-gray-400 font-medium">Last updated: {{ date('F d, Y') }}</p>
         </div>
 
         <!-- Content Card -->
-        <div class="glass-card rounded-3xl shadow-2xl p-8 md:p-16 text-left border border-white/10">
-            <div class="prose prose-invert prose-amber max-w-none text-gray-400 font-medium leading-relaxed">
+        <div class="glass-card rounded-2xl p-5 md:p-12 text-left border border-white/10">
+            <div class="prose prose-invert prose-amber max-w-none text-gray-300 leading-relaxed">
                 <div class="space-y-12">
                     <section>
                         <h3 class="text-2xl font-bold text-white flex items-center mb-4">

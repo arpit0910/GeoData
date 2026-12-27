@@ -1,22 +1,20 @@
 @extends('layouts.public')
-@section('title', 'API Documentation - SetuGeo Geographic Data API Integration Guide')
+@section('title', 'API Documentation - SetuGeo API Integration Guide')
 @section('meta_description',
-    'Comprehensive API documentation for SetuGeo. Learn how to integrate geographic data APIs
-    for countries, states, cities, pincodes, and banking details into your apps.')
+    'Integrate SetuGeo location, banking, currency and Indian financial market APIs.')
 @section('meta_keywords',
     'api documentation, setugeo api guide, geographic api integration, pincode api docs, bank ifsc
     api documentation')
 
 @section('content')
-    <div id="api-docs" class="min-h-screen w-full max-w-full overflow-x-hidden bg-[#020617] text-gray-300 antialiased font-inter">
+    <div id="api-docs" class="min-h-screen w-full max-w-full overflow-x-hidden bg-black text-gray-300 antialiased font-inter">
         <!-- Hero Section -->
-        <div class="border-b border-gray-800/50 bg-[#020617]">
+        <div class="border-b border-gray-800/50 bg-black">
             <div
                 class="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center">
                 <div class="min-w-0">
                     <h1 class="text-2xl font-extrabold text-white tracking-tight sm:text-5xl">API Documentation</h1>
-                    <p class="mt-4 text-xl text-gray-400 max-w-2xl">Comprehensive guide for integrating SetuGeo's geographic
-                        intelligence into your applications.</p>
+                    <p class="mt-4 text-xl text-gray-400 max-w-2xl">Explore endpoints and request examples for location, banking, currency and market data.</p>
                 </div>
                 <div class="mt-8 md:mt-0 shrink-0">
                     <a href="{{ asset('postman_collection.json') }}" download
@@ -30,6 +28,14 @@
 
         <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 min-w-0">
             <div class="w-full min-w-0 lg:grid lg:grid-cols-12 lg:gap-12">
+                <details class="lg:hidden mb-8 border border-white/15 rounded-xl p-4">
+                    <summary class="text-amber-400 font-semibold cursor-pointer">Jump to an API section</summary>
+                    <nav class="grid gap-4 pt-5 text-sm" aria-label="Documentation sections">
+                        @foreach(['getting-started'=>'Getting started', 'authentication'=>'Authentication', 'account-api'=>'Account and usage', 'core-api'=>'Pincode and address', 'banking-api'=>'Banking and currency', 'equity-api'=>'Stocks', 'mf-api'=>'Mutual funds', 'market-api'=>'Market overview'] as $anchor => $label)
+                            <a href="#{{ $anchor }}">{{ $label }}</a>
+                        @endforeach
+                    </nav>
+                </details>
                 <!-- Sidebar Navigation -->
                 <aside class="hidden lg:block lg:col-span-3">
                     <nav class="sticky top-24 space-y-8">
