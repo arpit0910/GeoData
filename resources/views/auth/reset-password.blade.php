@@ -5,14 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reset Password - SetuGeo API</title>
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @include('website.partials.assets')
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #000000; color: #ffffff; }
         input { background-color: rgba(255,255,255,0.05) !important; color: white !important; border-color: rgba(255,255,255,0.1) !important; }
@@ -21,10 +14,10 @@
         .bg-white { background-color: rgba(10,10,10,0.8) !important; backdrop-filter: blur(16px); border-color: rgba(255,255,255,0.1) !important; }
         .text-gray-400 { color: rgba(255,255,255,0.4) !important; }
         .text-gray-500 { color: rgba(255,255,255,0.5) !important; }
-        .text-gray-600 { color: rgba(255,255,255,0.6) !important; }
+        .text-gray-400 { color: rgba(255,255,255,0.6) !important; }
     </style>
 </head>
-<body class="bg-[#000000] flex items-center justify-center min-h-screen relative overflow-hidden">
+<body class="auth-site bg-[#000000] flex items-center justify-center min-h-screen relative">
     
     <div class="absolute inset-0 z-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
     <div class="absolute right-0 bottom-0 -z-10 w-[500px] h-[500px] rounded-full bg-amber-500 opacity-10 blur-[120px] pointer-events-none"></div>
@@ -59,7 +52,7 @@
                     <input id="password" name="password" :type="show ? 'text' : 'password'" autocomplete="new-password" required
                         placeholder="••••••••"
                         class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-500 focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm transition-all bg-transparent pr-10">
-                    <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-500 hover:text-white transition-colors">
+                    <button type="button" :aria-label="show ? 'Hide password' : 'Show password'" @click="show = !show" class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-500 hover:text-white transition-colors">
                         <i class="fas" :class="show ? 'fa-eye-slash' : 'fa-eye'"></i>
                     </button>
                 </div>

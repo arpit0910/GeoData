@@ -17,6 +17,7 @@ class SitemapController extends Controller
             ['route' => 'faq', 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['route' => 'contact', 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['route' => 'market.index', 'changefreq' => 'daily', 'priority' => '0.9'],
+            ['route' => 'market.indices', 'changefreq' => 'daily', 'priority' => '0.8'],
             ['route' => 'market.stocks', 'changefreq' => 'daily', 'priority' => '0.8'],
             ['route' => 'market.mutual-funds', 'changefreq' => 'daily', 'priority' => '0.8'],
             ['route' => 'market.news', 'changefreq' => 'hourly', 'priority' => '0.8'],

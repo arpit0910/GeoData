@@ -44,12 +44,12 @@ use App\Http\Controllers\SitemapController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/solutions/{slug}', [HomeController::class, 'solution'])->name('solutions.show');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
-Route::get('/landing-v1', [HomeController::class, 'landingV1'])->name('landing.v1');
-Route::get('/landing-v2', [HomeController::class, 'landingV2'])->name('landing.v2');
-Route::get('/landing-v3', [HomeController::class, 'landingV3'])->name('landing.v3');
+Route::get('/landing-v1', [HomeController::class, 'landing'])->name('landing.v1');
+Route::get('/landing-v2', [HomeController::class, 'landing'])->name('landing.v2');
+Route::get('/landing-v3', [HomeController::class, 'landing'])->name('landing.v3');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
-Route::post('/contact', [HomeController::class, 'sendContact'])->name('contact.post');
+Route::post('/contact', [HomeController::class, 'sendContact'])->middleware('throttle:8,1,public-contact')->name('contact.post');
 Route::get('/pricing', [SubscriptionController::class, 'pricing'])->name('pricing');
 Route::redirect('/subscribe', '/pricing')->name('subscription.pricing');
 

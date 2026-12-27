@@ -5,16 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Forgot Password - SetuGeo API</title>
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('website.partials.assets')
     <style>
-        body { font-family: 'Outfit', sans-serif; background-color: #000000; color: #ffffff; }
+        body { font-family: 'Inter', sans-serif; background-color: #000000; color: #ffffff; }
         .orange-gradient-line {
             height: 1px;
             background: linear-gradient(to right, transparent, #f59e0b, transparent);
@@ -38,56 +31,11 @@
         }
     </style>
 </head>
-<body class="bg-[#000000] h-screen flex overflow-hidden">
+<body class="auth-site bg-[#000000] min-h-screen flex">
     
-    <!-- Left Side: Company Details -->
-    <div class="hidden lg:flex lg:w-1/2 relative flex-col justify-center items-center px-12 xl:px-24 overflow-hidden">
-        <!-- Background decorative elements -->
-        <div class="absolute top-0 left-0 w-full h-full z-0 opacity-30">
-            <div class="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] rounded-full bg-amber-500/20 blur-[120px]"></div>
-            <div class="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] rounded-full bg-yellow-500/10 blur-[100px]"></div>
-            <div class="absolute inset-0 bg-[radial-gradient(#ffffff05_1px,transparent_1px)] [background-size:32px_32px]"></div>
-        </div>
-
-        <div class="relative z-10">
-            <a href="{{ url('/') }}" class="inline-block mb-12">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="SetuGeo Logo" class="h-24 w-auto drop-shadow-[0_0_15px_rgba(245,158,11,0.3)]">
-            </a>
-            
-            <h1 class="text-5xl xl:text-7xl font-extrabold text-white leading-[1.2] mb-6">
-                Recovery with <br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-500">peace of mind.</span>
-            </h1>
-            
-            <p class="text-xl text-gray-400 max-w-lg mb-12 leading-relaxed">
-                Lost your access? No worries. Follow the secure instructions sent to your email to regain access to your geographic data infrastructure.
-            </p>
-
-            <div class="space-y-6">
-                <div class="flex items-center gap-4 group">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20 group-hover:border-amber-500/50 transition-all">
-                        <i class="fas fa-lock text-amber-500"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-white font-bold">Secure Recovery</h3>
-                        <p class="text-gray-500 text-sm">Encrypted tokens with short expiration for your safety.</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-4 group">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20 group-hover:border-amber-500/50 transition-all">
-                        <i class="fas fa-headset text-amber-500"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-white font-bold">24/7 Priority Support</h3>
-                        <p class="text-gray-500 text-sm">Stuck? Contact our support for manual verification.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    @include('auth.brand')
     <!-- Right Side: Reset Form -->
-    <div class="w-full lg:w-1/2 flex justify-center p-6 sm:p-12 relative glass-panel h-screen overflow-y-auto">
+    <div class="w-full lg:w-1/2 flex justify-center p-6 sm:p-12 relative glass-panel min-h-screen">
         <div class="max-w-md w-full my-auto lg:py-10">
             <!-- Mobile Logo -->
             <div class="lg:hidden text-center mb-10">
@@ -143,7 +91,7 @@
             </div>
 
             <div class="mt-8 text-center">
-                <a href="{{ url('/') }}" class="text-xs font-bold text-gray-600 hover:text-gray-400 inline-flex items-center transition-colors uppercase tracking-widest">
+                <a href="{{ url('/') }}" class="text-xs font-bold text-gray-400 hover:text-gray-400 inline-flex items-center transition-colors uppercase tracking-widest">
                     <i class="fas fa-arrow-left mr-2"></i> Back to Website
                 </a>
             </div>

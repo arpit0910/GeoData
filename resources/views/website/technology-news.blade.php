@@ -70,10 +70,12 @@
                 </div>
             </div>
 
-            <div class="divide-y divide-white/10">
+            <div class="news-grid">
                 @forelse($news as $story)
                     @php($publishedAt = $story->published_at->copy()->timezone('Asia/Kolkata'))
-                    <article class="min-w-0 py-5 sm:py-6">
+                    <article class="min-w-0">
+                        @if($loop->first && !$hasFilters && $news->onFirstPage())<span class="eyebrow">Latest headline</span>@endif
+                        @include('website.partials.news-photo',['article'=>$story])
                         <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                             <span class="font-semibold text-amber-300">{{ $story->category?->name ?? 'Technology' }}</span>
                             <time class="market-muted" datetime="{{ $publishedAt->toIso8601String() }}">{{ $publishedAt->format('j M Y, g:i A') }} IST</time>

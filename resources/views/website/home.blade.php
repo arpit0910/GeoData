@@ -3,6 +3,10 @@
 @section('meta_description', 'Explore SetuGeo APIs for PIN codes, address details, bank branches, currency conversion, stocks and mutual funds. Compare plans or talk to sales.')
 @section('meta_keywords', 'pincode API, address lookup, IFSC API, currency conversion, Indian stock market API, mutual fund API')
 
+@if(request()->routeIs('landing.*'))
+    @section('robots', 'noindex, follow')
+    @section('canonical_url', route('home'))
+@endif
 @section('structured_data')
 <script type="application/ld+json">
 {
@@ -36,19 +40,18 @@
 @endsection
 
 @section('content')
-<section class="sg-wrap sg-hero">
-    <div class="sg-copy">
-        <h1>Data APIs for<br><em>modern apps.</em></h1>
-        <p>Connect your product to location, banking and financial market data through SetuGeo’s REST APIs.</p>
-        <div class="sg-actions">
-            <a class="sg-btn" href="{{ route('contact', ['subject' => 'API sales enquiry']) }}">Talk to sales <span>→</span></a>
-            <a class="sg-btn sg-outline" href="#solutions">Explore solutions <span>↓</span></a>
-        </div>
-    </div>
-    @include('website.partials.network')
+<div class="next">
+<section class="wrap hero">
+<div class="copy">
+<h1>Build with <br>India’s <em>data</em></h1>
+<p>Connect your app to Indian PIN codes, bank branches, stock indices and mutual funds with SetuGeo APIs.</p>
+<div class="actions"><a class="button" href="{{ route('register') }}">Start building <span>↗</span></a><a href="{{ route('docs') }}">Read the docs <span>→</span></a></div>
+<div class="aside">Planning a larger integration? <a href="{{ route('contact',['subject'=>'API sales enquiry']) }}">Talk to sales ↗</a></div>
+</div>
+@include('website.partials.explorer',['page'=>'index','mode'=>0])
 </section>
-@include('website.partials.solutions')
-
+@include('website.partials.journey')
+</div>
 @include('subscriptions.catalog')
 @include('website.partials.questions')
 @include('website.partials.sales')

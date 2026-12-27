@@ -1,5 +1,5 @@
 @include('website.partials.market-styles')
-<div class="border-b border-white/10 bg-[#090909]">
+<div class="border-b border-white/10 bg-neutral-950">
     <div class="market-wrap">
         <header class="mx-auto max-w-5xl pt-5 sm:pt-7">
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Technology news</h1>

@@ -15,6 +15,7 @@
             @endforeach
         </div>
     </div>
+    @if($pricingPage)<h2 class="sr-only">Available subscriptions</h2>@endif
     @if(session('warning') || session('error'))
         <p class="sg-notice" role="alert">{{ session('warning') ?: session('error') }}</p>
     @endif
@@ -61,6 +62,12 @@
             @endif
         </div>
     @endforeach
+    @if($pricingPage)
+        <div class="sg-free">
+            <div><h3>Enterprise access</h3><p>Discuss request volume, billing and the API groups your team needs.</p></div>
+            <a href="{{ route('contact',['subject'=>'Enterprise sales enquiry']) }}">Talk to sales →</a>
+        </div>
+    @endif
     <div id="checkoutMessage" class="hidden" role="alert"></div>
     @guest
         @unless(isset($solution) && $slug === 'stocks-mutual-funds')

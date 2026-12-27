@@ -5,13 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - SetuGeo API</title>
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/site.css') }}">
+    @include('website.partials.assets')
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #000000; color: #ffffff; }
         .orange-gradient-line {
@@ -37,18 +31,11 @@
         }
     </style>
 </head>
-<body class="bg-[#000000] h-screen flex overflow-hidden">
+<body class="auth-site bg-[#000000] min-h-screen flex">
     
-    <div class="hidden lg:flex lg:w-1/2 relative flex-col justify-center px-12 xl:px-24 overflow-hidden">
-        <a href="{{ route('home') }}"><img src="{{ asset('assets/img/logo.png') }}" alt="SetuGeo" class="h-16 mb-8"></a>
-        <h1 class="text-5xl font-bold tracking-tight">Your SetuGeo <span class="text-amber-400">account</span></h1>
-        <p class="text-lg text-gray-300 mt-5 max-w-lg">Manage API keys, check credit usage and choose access for your application.</p>
-        <img src="{{ asset('assets/img/network.webp') }}" class="max-h-[44vh] object-contain" alt="">
-        <a href="{{ route('pricing') }}" class="text-amber-400">Compare plans →</a>
-    </div>
-
+    @include('auth.brand')
     <!-- Right Side: Login Form -->
-    <div class="w-full lg:w-1/2 flex justify-center p-6 sm:p-12 relative glass-panel h-screen overflow-y-auto">
+    <div class="w-full lg:w-1/2 flex justify-center p-6 sm:p-12 relative glass-panel min-h-screen">
         <div class="max-w-md w-full my-auto">
             <!-- Mobile Logo -->
             <div class="lg:hidden text-center mb-10">
@@ -94,7 +81,7 @@
                         <input id="password" name="password" :type="show ? 'text' : 'password'" autocomplete="current-password" required
                             placeholder="••••••••"
                             class="block w-full px-5 py-4 rounded-2xl focus:outline-none sm:text-sm pr-12">
-                        <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-amber-500 transition-colors">
+                        <button type="button" :aria-label="show ? 'Hide password' : 'Show password'" @click="show = !show" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-amber-500 transition-colors">
                             <i class="fas" :class="show ? 'fa-eye-slash' : 'fa-eye'"></i>
                         </button>
                     </div>
@@ -124,7 +111,7 @@
             </div>
 
             <div class="mt-8 text-center">
-                <a href="{{ url('/') }}" class="text-xs font-bold text-gray-600 hover:text-gray-400 inline-flex items-center transition-colors uppercase tracking-widest">
+                <a href="{{ url('/') }}" class="text-xs font-bold text-gray-400 hover:text-gray-400 inline-flex items-center transition-colors uppercase tracking-widest">
                     <i class="fas fa-arrow-left mr-2"></i> Back to Website
                 </a>
             </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Faq;
+use App\Services\PublicExplorer;
 use App\Services\PublicPlanCatalog;
 use App\Models\WebsiteQuery;
 
@@ -12,7 +13,7 @@ class HomeController extends Controller
     public function index(PublicPlanCatalog $catalog)
     {
         $faqs = Faq::where('visibility', 'website')->where('status', 1)->orderBy('order')->get();
-        return view('website.home', compact('faqs') + $catalog->data());
+        return view('website.home', compact('faqs') + app(PublicExplorer::class)->data() + $this->preview() + $catalog->data());
     }
 
     public function solution(string $slug, PublicPlanCatalog $catalog)
@@ -25,25 +26,23 @@ class HomeController extends Controller
             'slug' => $slug,
             'solution' => $solution,
             'upcoming' => $upcoming,
-        ] + ($upcoming ? [] : $catalog->data($solution)));
+        ] + ($slug === 'stocks-mutual-funds' ? $this->preview() : []) + ($upcoming ? [] : app(PublicExplorer::class)->data($slug === 'stocks-mutual-funds') + $catalog->data($solution)));
     }
 
-    public function landingV1()
+    private function preview(): array
     {
-        $faqs = Faq::where('visibility', 'website')->where('status', 1)->orderBy('order')->get();
-        return view('website.landing-v1', compact('faqs'));
+        try {
+            $benchmarks = app(\App\Services\PublicMarketPreview::class)->benchmarks();
+        } catch (\Throwable $error) {
+            report($error);
+            $benchmarks = collect();
+        }
+        return compact('benchmarks');
     }
 
-    public function landingV2()
+    public function landing(PublicPlanCatalog $catalog)
     {
-        $faqs = Faq::where('visibility', 'website')->where('status', 1)->orderBy('order')->get();
-        return view('website.landing-v2', compact('faqs'));
-    }
-
-    public function landingV3()
-    {
-        $faqs = Faq::where('visibility', 'website')->where('status', 1)->orderBy('order')->get();
-        return view('website.landing-v3', compact('faqs'));
+        return $this->index($catalog);
     }
 
     public function about()
@@ -63,14 +62,24 @@ class HomeController extends Controller
             'last-name' => 'required|string|max:100',
             'email' => 'required|email|max:255',
             'subject' => 'required|string|max:255',
-            'message' => 'required|string',
+            'message' => 'required|string|max:10000',
+            'company' => 'nullable|string|max:100',
+            'monthly_calls' => 'nullable|integer|min:0|max:999999999999',
+            'company_fax' => 'prohibited',
+            'topic' => 'nullable|in:General enquiry,Technical support,Enterprise sales,Product interest',
+        ]);
+
+        $details = array_filter([
+            $request->topic !== 'General enquiry' ? $request->topic : null,
+            $request->filled('company') ? 'Company: '.$request->company : null,
+            $request->filled('monthly_calls') ? 'Monthly API calls: '.$request->monthly_calls : null,
         ]);
 
         WebsiteQuery::create([
             'name' => $request->input('first-name') . ' ' . $request->input('last-name'),
             'email' => $request->email,
             'subject' => $request->subject,
-            'message' => $request->message,
+            'message' => ($details ? implode("\n", $details)."\n\n" : '').$request->message,
             'status' => 'pending',
         ]);
 

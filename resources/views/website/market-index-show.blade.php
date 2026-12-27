@@ -6,6 +6,8 @@
 
 @section('content')
 @php
+    $series = $history->whereNotNull('close')->reverse()->values()
+        ->map(fn ($row) => [$row->traded_date->toDateString(), (float) $row->close]);
     $quote = $index->quote;
     $change = $quote->change_percent === null ? null : (float) $quote->change_percent;
     $signal = $change === null || $change == 0 ? 'Flat' : ($change > 0 ? 'Growth' : 'Fall');
@@ -55,6 +57,20 @@
                 <p class="market-kicker">Historical data</p>
                 <h2 class="mt-1 text-2xl font-black text-white">Recent performance</h2>
             </div>
+            @if($series->count() > 1)
+                <div class="quotes">
+                    <article data-series="{{ json_encode($series) }}">
+                        <h3>{{ $index->index_name }} daily closes</h3>
+                        @if($series->count() > 7)
+                            <div class="ranges" role="group" aria-label="Recent trading sessions">
+                                <button type="button" data-days="7" aria-pressed="false">7 sessions</button>
+                                <button type="button" data-days="30" aria-pressed="true">{{ $series->count() }} sessions</button>
+                            </div>
+                        @endif
+                        <div class="spark"></div>
+                    </article>
+                </div>
+            @endif
             <div class="market-panel overflow-x-auto">
                 <table class="market-table market-mobile-cards">
                     <thead><tr><th>Date</th><th class="text-right">Open</th><th class="text-right">High</th><th class="text-right">Low</th><th class="text-right">Close</th><th class="text-right">Change</th></tr></thead>

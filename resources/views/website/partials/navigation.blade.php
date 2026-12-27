@@ -1,26 +1,49 @@
-<header class="sg-header" x-data="{ menu: false, solutions: false }" @keydown.escape="menu = solutions = false" @click.outside="menu = solutions = false">
-    <div class="sg-wrap sg-bar">
-        <a href="{{ route('home') }}"><img src="{{ asset('assets/img/logo.png') }}" alt="SetuGeo" class="sg-logo"></a>
-        <button class="sg-menu" aria-controls="sg-links" :aria-expanded="menu" @click="menu = !menu" aria-label="Toggle navigation"><i class="fa-solid" :class="menu ? 'fa-xmark' : 'fa-bars'"></i></button>
-        <nav id="sg-links" :class="{ 'is-open': menu }" aria-label="Main">
-            <div class="sg-dropdown" @click.outside="solutions = false" @focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) solutions = false">
-                <button @click="solutions = !solutions" :aria-expanded="solutions" aria-controls="sg-products">Solutions <i class="fa-solid fa-chevron-down"></i></button>
-                <div id="sg-products" x-cloak x-show="solutions">
-                    @foreach(config('solutions') as $key => $product)
-                        <a href="{{ route('solutions.show', $key) }}"><i class="fa-solid fa-{{ $product['icon'] }}"></i>{{ $product['name'] }} @if(!empty($product['upcoming']))<small>Coming soon</small>@endif</a>
+<header class="next sg-top">
+    <div class="wrap bar">
+        <a class="brand" href="{{ route('home') }}">
+            <img src="{{ asset('assets/img/logo.png') }}" fetchpriority="low" width="138" alt="SetuGeo">
+        </a>
+        <details class="mobile">
+            <summary aria-controls="primary" aria-label="Toggle navigation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                    <path d="M3 8h18M3 16h18"/><path d="m5 5 14 14M5 19 19 5"/>
+                </svg>
+            </summary>
+        </details>
+        <nav aria-label="Main" id="primary">
+            <details class="products">
+                <summary @if(request()->routeIs('solutions.show')) aria-current="true" @endif>
+                    Solutions
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+                </summary>
+                <section class="menu" aria-label="API solutions">
+                    @foreach(config('solutions') as $slug=>$entry)
+                        <a href="{{ route('solutions.show',$slug) }}" @if(request()->route('slug')===$slug) aria-current="page" @endif>
+                            @include('website.partials.solution-icon',['i'=>$loop->index])
+                            <span>
+                                <strong>{{ $entry['name'] }}</strong>
+                                <small>@if(!empty($entry['upcoming']))<em>Coming soon</em> · @endif{{ $entry['summary'] }}</small>
+                            </span>
+                        </a>
                     @endforeach
-                </div>
-            </div>
+                    <div class="menu-guide">
+                        <a href="{{ route('docs') }}">API reference →</a>
+                        <a href="{{ route('pricing') }}">Compare plans →</a>
+                    </div>
+                </section>
+            </details>
             @foreach(['pricing'=>'Pricing','docs'=>'Docs','market.index'=>'Live Market','technology-news.index'=>'Technology News','about'=>'About','contact'=>'Contact'] as $page => $label)
-                <a href="{{ route($page) }}" @if(request()->routeIs($page)) aria-current="page" @endif>{{ $label }}</a>
+                <a href="{{ route($page) }}" @if(request()->routeIs(str_replace('.index', '.*', $page))) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
             @auth
-                <a class="sg-account" href="{{ route('dashboard') }}">Dashboard</a>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="sg-btn sg-outline">Log out</button></form>
+                <form class="login" method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Log out</button></form>
             @else
-                <a class="sg-account" href="{{ route('login') }}">Log in</a>
-                <a class="sg-btn" href="{{ route('register') }}">Get started <span>→</span></a>
+                <a class="login" href="{{ route('login') }}">Log in</a>
             @endauth
         </nav>
+        <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="button account-link">
+            {{ auth()->check() ? 'Dashboard' : 'Get started' }}
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+        </a>
     </div>
 </header>

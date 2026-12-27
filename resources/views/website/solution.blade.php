@@ -1,24 +1,44 @@
 @extends('layouts.public')
-@section('title', e($solution['name']).' APIs'.($upcoming ? ' (Coming soon)' : '').' | SetuGeo')
+@section('title', $solution['name'].' APIs'.($upcoming ? ' (Coming soon)' : '').' | SetuGeo')
 @section('meta_description', $solution['intro'])
 @section('content')
-<div class="sg-wrap sg-detail">
-    <div>
-        <a href="{{ route('home') }}#solutions" class="sg-back">← All solutions</a>
-        @if($upcoming)<strong>Coming soon</strong>@endif
-        <h1>{{ $solution['name'] }} <em>APIs</em></h1>
+@php
+    $demo = config('public_examples.'.$slug);
+    $subject = ($upcoming ? 'Launch interest - ' : 'Sales enquiry - ').$solution['name'].' APIs';
+@endphp
+<div class="next"><div class="location">
+<section class="wrap hero">
+    <div class="copy">
+        <a class="mono" href="{{ route('home') }}#solutions">← All solutions</a>
+        <h1>
+            @switch($slug)
+                @case('pincode-address') From PIN to <em>place.</em> @break
+                @case('banking-currency') Banks &amp; <em>currency.</em> @break
+                @case('stocks-mutual-funds') Stocks &amp; <em>funds.</em> @break
+                @default RC &amp; <em>challans.</em>
+            @endswitch
+        </h1>
         <p>{{ $solution['intro'] }}</p>
-        <div class="sg-actions">
-            <a class="sg-btn" href="{{ route('contact', ['subject' => ($upcoming ? 'Launch interest - ' : 'Sales enquiry - ').$solution['name'].' APIs']) }}">
-                {{ $upcoming ? 'Register interest' : 'Talk to sales' }} <span>→</span>
-            </a>
-            @unless($upcoming)
-                <a class="sg-btn sg-outline" href="#plans">View pricing</a>
-            @endunless
+        <div class="actions">
+            <a class="button" href="{{ $upcoming ? '#interest' : route('contact',['subject'=>$subject]) }}">{{ $upcoming ? 'Register interest' : 'Talk to sales' }} ↗</a>
+            @if($upcoming)
+                <a href="{{ route('contact',['subject'=>$subject]) }}">Enterprise enquiry</a>
+            @else
+                <a href="#plans">View pricing →</a>
+            @endif
         </div>
     </div>
-    <section class="sg-uses">
-        <h2>{{ $upcoming ? 'Planned use cases' : 'Use cases and API paths' }}</h2>
+    @if($upcoming)
+        <div class="scene">@include('website.partials.fleet')</div>
+    @else
+        @include('website.partials.explorer',['page'=>$slug==='pincode-address'?'location':'product','mode'=>array_search($slug,array_keys(config('solutions')))])
+    @endif
+</section>
+</div></div>
+<section class="sg-wrap uses section-pad">
+    <div class="eyebrow">{{ $upcoming ? 'Planned capabilities' : 'API coverage' }}</div>
+    <h2>{{ $upcoming ? 'Potential uses for vehicle data' : 'What you can build' }}</h2>
+    <div class="use-grid">
         @foreach($solution['uses'] as $name => $use)
             <article>
                 <h3>{{ $name }}</h3>
@@ -26,20 +46,29 @@
                 @isset($use[1])<code>GET /api/v1/{{ $use[1] }}</code>@endisset
             </article>
         @endforeach
-        @if($upcoming)
-            <p>Access, pricing and release dates are still to be confirmed.</p>
-        @else
-            <a href="{{ route('docs') }}#{{ $solution['docs'] }}">Read the API documentation →</a>
-        @endif
+    </div>
+    @if($demo)
+        <p><b>Response fields</b> · {{ $demo['fields'] }}</p>
+        <a href="{{ route('docs') }}#{{ $solution['docs'] }}">Read the API documentation →</a>
+    @else
+        <p>Access, pricing, coverage and release dates are still to be confirmed.</p>
+    @endif
+</section>
+@if($upcoming)
+    <section class="sg-wrap" id="interest">
+        <h2>Register interest</h2>
+        @include('website.partials.contact-form',['defaultSubject'=>$subject])
     </section>
-</div>
-@unless($upcoming)
-    @include('subscriptions.catalog')
 @else
-    <section class="sg-wrap sg-sales">
-        <h2>Planning a vehicle integration?</h2>
-        <a class="sg-btn" href="{{ route('contact', ['subject' => 'Launch interest - '.$solution['name'].' APIs']) }}">Discuss your requirements →</a>
-    </section>
-@endunless
-@include('website.partials.solutions')
+    @isset($benchmarks) @include('website.partials.quotes') @endisset
+    @include('website.partials.developer')
+    @include('subscriptions.catalog')
+    @include('website.partials.questions')
+@endif
+<nav class="sg-wrap related" aria-label="Other solutions">
+    @foreach(config('solutions') as $key=>$entry)
+        @if($key!==$slug)<a href="{{ route('solutions.show',$key) }}">{{ $entry['name'] }} ↗</a>@endif
+    @endforeach
+</nav>
+@include('website.partials.sales')
 @endsection

@@ -14,7 +14,6 @@
             <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-4">
                 Privacy <span class="text-amber-400">Policy</span>
             </h1>
-            <p class="text-gray-400 font-medium">Last updated: {{ date('F d, Y') }}</p>
         </div>
 
         <!-- Content Card -->

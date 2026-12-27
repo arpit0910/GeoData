@@ -66,7 +66,7 @@ class MarketController extends Controller
                 ->get();
         });
 
-        return view('website.market', compact('marketStatus', 'stats', 'indices', 'latestNews', 'upcomingActions', 'ipos', 'institutionalActivity'));
+        return view('website.market', ['benchmarks' => app(\App\Services\PublicMarketPreview::class)->benchmarks()] + compact('marketStatus', 'stats', 'indices', 'latestNews', 'upcomingActions', 'ipos', 'institutionalActivity'));
     }
 
     public function stocks(Request $request)

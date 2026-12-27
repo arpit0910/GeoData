@@ -4,17 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Live Stock and Indices Tracker</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @include('website.partials.assets')
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pusher/8.4.0/pusher.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/laravel-echo/1.16.1/echo.iife.js"></script>
     <style>
-        body {
-            background:
-                radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 34%),
-                radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 28%),
-                linear-gradient(180deg, #07111f 0%, #0f172a 50%, #111827 100%);
-        }
+
 
         .ticker-card {
             transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
@@ -33,7 +28,8 @@
         }
     </style>
 </head>
-<body class="min-h-screen text-slate-100">
+<body class="midnight">
+    @include('website.partials.navigation')
     @php
         $symbols = ['AAPL', 'MSFT', 'TSLA', 'AMZN', 'GOOGL', '^GSPC', '^DJI', '^IXIC'];
         $reverbHost = env('REVERB_HOST', parse_url(config('app.url'), PHP_URL_HOST) ?: '127.0.0.1');
@@ -119,7 +115,7 @@
             symbols: @json($symbols),
             snapshotUrl: @json(url('/api/v1/market/stocks?symbols='.implode(',', $symbols))),
             reverb: {
-                key: @json(env('REVERB_APP_KEY', env('PUSHER_APP_KEY', 'app-key'))),
+                key: @json(env('REVERB_APP_KEY', env('PUSHER_APP_KEY'))),
                 host: @json($reverbHost),
                 port: @json($reverbPort),
                 scheme: @json($reverbScheme),
@@ -216,7 +212,7 @@
 
             const PusherClass = window.Pusher || window.pusher || null;
 
-            if (! EchoClass || ! PusherClass) {
+            if (!window.marketTrackerConfig.reverb.key || !EchoClass || !PusherClass) {
                 return null;
             }
 
@@ -240,16 +236,17 @@
             const echo = ensureEcho();
 
             if (! echo) {
-                connectionStatus.textContent = 'Echo/Reverb is not bootstrapped yet.';
+                connectionStatus.textContent = 'Streaming unavailable. Use Refresh to update the snapshot.';
                 connectionStatus.className = 'mt-2 text-amber-300';
                 return;
             }
 
-            connectionStatus.textContent = 'Connected to live market-data channel.';
+            connectionStatus.textContent = 'Waiting for live quotes…';
             connectionStatus.className = 'mt-2 text-emerald-300';
 
             echo.channel('market-data')
                 .listen('.StockPriceUpdated', (event) => {
+                    connectionStatus.textContent = 'Receiving live updates';
                     updateCard(event.symbol, event.data || {});
                 });
         }
@@ -258,5 +255,6 @@
 
         loadInitialSnapshot().finally(connectRealtimeFeed);
     </script>
+    @include('website.partials.footer')
 </body>
 </html>

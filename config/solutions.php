@@ -11,8 +11,8 @@ return [
         'summary' => 'Find localities by PIN code and fill in city, state and country details.',
         'intro' => 'Give shoppers a shorter checkout. Start with an Indian PIN code, let them select their locality and ask only for the street details you still need.',
         'uses' => [
-            'Delivery addresses' => ['Offer matching post offices so customers can distinguish between areas that share a PIN code.', 'india/pincode/302001'],
-            'Location search' => ['Let support teams search postal records when customers only know part of an address.', 'pincodes/search'],
+            'Delivery addresses' => ['Suggest locality details and let the customer confirm the delivery address.', 'india/pincode/302001'],
+            'Location search' => ['Let support teams search postal records using the pincode query parameter.', 'pincodes/search'],
             'International sign-up' => ['Populate country selectors from a shared directory, then narrow the choices to states and cities.', 'countries'],
         ],
     ],
@@ -26,7 +26,7 @@ return [
         'uses' => [
             'Beneficiary setup' => ['Show branch details for the entered IFSC so the customer can check their selection.', 'bank/ifsc/SBIN0000691'],
             'Branch finder' => ['Help users find nearby banking options by entering a PIN code.', 'pincodes/400001/banks'],
-            'Cross-border quotes' => ['Convert an amount into a customer’s preferred currency for a price estimate.', 'currency/convert'],
+            'Cross-border quotes' => ['Convert an amount into a customer’s preferred currency for a price estimate. Supply from, to and amount.', 'currency/convert'],
         ],
     ],
     'stocks-mutual-funds' => [
@@ -34,11 +34,11 @@ return [
         'icon' => 'chart-line',
         'features' => [Feature::MODULE_STOCKS_MUTUAL_FUNDS_API],
         'docs' => 'equity-api',
-        'summary' => 'Build watchlists and compare equities, market indices and mutual funds.',
+        'summary' => 'Track stocks, indices, mutual fund NAVs and historical prices.',
         'intro' => 'Bring Indian equity and fund research into your product. Help investors discover securities, compare schemes and follow market movements.',
         'uses' => [
             'Stock discovery' => ['Build a directory of listed companies for your watchlist picker.', 'equities'],
-            'Fund comparison' => ['Let investors select schemes to review side by side before adding them to a shortlist.', 'mf/compare'],
+            'Fund comparison' => ['Let investors select schemes to review side by side using two or more fund identifiers in the isins parameter.', 'mf/compare'],
             'Market overview' => ['Highlight rising equities in a daily market summary alongside your index dashboard.', 'equities/analysis/top-gainers'],
         ],
     ],
@@ -46,7 +46,7 @@ return [
         'name' => 'RC Verification & Challan',
         'icon' => 'car-side',
         'upcoming' => true,
-        'summary' => 'Check vehicle registration certificates and traffic challans in India.',
+        'summary' => 'Planned registration certificate checks and traffic challan lookups.',
         'intro' => 'We’re planning APIs for registration certificate (RC) verification and traffic challan lookups. Tell us what your vehicle workflow needs before launch.',
         'uses' => [
             'Fleet onboarding' => ['Check registration details when adding a vehicle to a fleet.'],

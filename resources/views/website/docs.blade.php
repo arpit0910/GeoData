@@ -36,9 +36,14 @@
                         @endforeach
                     </nav>
                 </details>
+                <div class="lg:col-span-12 docs-tools">
+                    <label for="docs-search">Search documentation</label>
+                    <input type="search" id="docs-search" placeholder="Find an endpoint or topic" autocomplete="off">
+                    <div data-results aria-live="polite"></div>
+                </div>
                 <!-- Sidebar Navigation -->
                 <aside class="hidden lg:block lg:col-span-3">
-                    <nav class="sticky top-24 space-y-8">
+                    <nav class="sticky top-24 space-y-8" data-docs-nav><a href="#playground">API playground ↓</a>
                         <div>
                             <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Navigation</h3>
                             <ul class="mt-4 space-y-4">
@@ -139,14 +144,24 @@
                     </section>
 
                     <!-- Authentication -->
+                    <section id="playground">
+                        <h2 class="text-2xl text-white font-bold mb-4">Try an example</h2>
+                        @include('website.partials.playground')
+                        <p class="mt-4">Select a sample parameter to preview a response. Use a server environment variable named SETUGEO_TOKEN for the cURL, Node.js, Python or PHP snippets.</p>
+                        <a class="text-amber-400" href="{{ auth()->check() ? route('api-keys.index') : route('register') }}">Get API keys →</a>
+                    </section>
+                    <section id="limits">
+                        <h2 class="text-2xl font-bold text-white">Rate limits and errors</h2>
+                        <p class="mt-3">The standard API limit is 60 requests per minute. Qualifying paid or elevated accounts receive 300. On HTTP 429, respect Retry-After. A 401 means authentication is required, 402 indicates subscription or credit requirements, 403 indicates restricted access, 404 indicates no match, and 422 indicates validation errors.</p>
+                    </section>
                     <section id="authentication">
                         <h2 class="text-xl sm:text-3xl font-bold text-white mb-6">Authentication</h2>
                         <div class="bg-amber-600/10 border border-amber-600/30 rounded-2xl p-8 mb-12">
                             <h3 class="text-lg sm:text-xl font-bold text-amber-500 mb-4 flex items-center">
                                 <i class="fas fa-shield-alt mr-3"></i>
-                                The Mandatory Two-Step Process
+                                Authenticate your server
                             </h3>
-                            <p class="text-gray-300 leading-relaxed mb-6">All SetuGeo APIs (except Auth) are protected. You
+                            <p class="text-gray-300 leading-relaxed mb-6">These subscription endpoints require authentication. You
                                 cannot use your Client Key or Secret Key directly in standard API calls. You <span
                                     class="text-white font-bold underline decoration-amber-500">must</span> follow this
                                 sequence:</p>

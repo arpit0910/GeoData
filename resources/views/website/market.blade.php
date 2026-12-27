@@ -21,9 +21,13 @@
                         <span class="text-xs market-muted">NSE &amp; BSE &middot; {{ $marketStatus['trading_hours'] }}</span>
                     </div>
                     <p class="market-kicker">Indian market intelligence</p>
-                    <h2 class="mt-2 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-[1.08]">Research the market without the clutter.</h2>
-                    <p class="mt-3 text-sm sm:text-base leading-6 sm:leading-7 text-slate-400 max-w-2xl">Move quickly between listed companies, mutual funds, financial statements, corporate events and the latest business coverage.</p>
+                    <h2 class="mt-2 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-[1.08]">Indian markets at a glance</h2>
+                    <p class="mt-3 text-sm sm:text-base leading-6 sm:leading-7 text-slate-400 max-w-2xl">Compare the latest available quotes and closing prices. Check the timestamp before using a value.</p>
                 </div>
+                <form action="{{ route('market.indices') }}" class="flex flex-wrap gap-2">
+                    <input type="search" aria-label="Search indices" placeholder="Search indices" class="market-input" name="search">
+                    <button class="market-button">Find an index</button>
+                </form>
                 <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 lg:w-48">
                     <a href="{{ route('market.stocks') }}" class="market-button w-full"><i class="fas fa-chart-line mr-2"></i>Explore stocks</a>
                     <a href="{{ route('market.news') }}" class="w-full inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/[.04] px-4 py-3 text-sm font-bold text-white hover:bg-white/[.08] transition-colors"><i class="far fa-newspaper mr-2 text-amber-400"></i>Market news</a>
@@ -31,6 +35,7 @@
             </div>
         </section>
 
+        @include('website.partials.quotes')
         @php
             $marketCoverage = [
                 ['Stocks', $stats['total_stocks'], 'market.stocks', 'fa-chart-line', 'Equities'],

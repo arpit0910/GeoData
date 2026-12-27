@@ -13,7 +13,7 @@
     ];
 @endphp
 
-<div class="border-b border-white/10 bg-[#090909]">
+<div class="border-b border-white/10 bg-neutral-950">
     <div class="market-wrap pt-5 sm:pt-7">
         <header>
             <a class="float-right ml-3 text-sm font-semibold text-amber-400" href="{{ route('solutions.show', 'stocks-mutual-funds') }}">Explore market APIs →</a>
