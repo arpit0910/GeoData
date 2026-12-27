@@ -2,10 +2,10 @@
 // php -S 127.0.0.1:8034 -t public docs/cinematic/signal/preview.php
 if (PHP_SAPI !== 'cli-server' || $_SERVER['REMOTE_ADDR'] !== '127.0.0.1') exit;
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-if ($path === '/assets/cinema.js' || $path === '/assets/cinema.css') {
-    header('Content-Type: '.(str_ends_with($path,'.css') ? 'text/css' : 'text/javascript'));
+if (in_array($path, ['/assets/cinema.js', '/assets/cinema.css', '/assets/api-motion.js', '/assets/api-motion.css', '/assets/jaipur-photo.jpg'], true)) {
+    header('Content-Type: '.(str_ends_with($path, '.css') ? 'text/css' : (str_ends_with($path, '.jpg') ? 'image/jpeg' : 'text/javascript')));
     header('Cache-Control: no-store');
-    readfile(__DIR__.'/'.basename($path));
+    readfile($path === '/assets/jaipur-photo.jpg' ? __DIR__.'/jaipur-photo.jpg' : __DIR__.'/'.basename($path));
     exit;
 }
 if (str_starts_with($path, '/assets/')) return false;

@@ -119,6 +119,7 @@ for(const details of all('.orbit-directory details')){
 }
 const bands=all('.strip>div');
 const ticker=one('.ticker>div'),frequency=one('.frequency'),facts=one('.facts');
+if(!ticker||!frequency||!facts)return;
 gsap.matchMedia().add('(prefers-reduced-motion:no-preference)',()=>{
  gsap.from('.observatory',{yPercent:19,opacity:0,ease:'power3.out',duration:1.08,clearProps:'transform,opacity'});
  gsap.from('.orb-nav nav .roll-line span',{yPercent:105,stagger:.011,duration:.6,clearProps:'transform'});
@@ -155,3 +156,8 @@ gsap.matchMedia().add('(prefers-reduced-motion:no-preference)',()=>{
  return ()=>{driver.kill();all('.digits span').forEach(el=>el.removeAttribute('style'));hero.querySelector('h1').style.transform='';one('.observatory').style.marginBottom='';one('.skyline').style.transform='';for(const b of tickers)b.removeAttribute('style');screen.style.transform='none'}
 });
 })();
+const satellite=document.querySelector('.orbital-mark');
+if(satellite && window.gsap && window.ScrollTrigger){
+ gsap.to(satellite,{rotation:360,duration:14,ease:'none',repeat:-1,transformOrigin:'50% 50%'});
+ gsap.to(satellite,{y:-9,duration:1.8,ease:'sine.inOut',repeat:-1,yoyo:true});
+}
