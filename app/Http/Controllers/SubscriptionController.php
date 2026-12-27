@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\Coupon;
 use App\Models\TransactionHistory;
+use App\Services\PublicPlanCatalog;
 use App\Services\SubscriptionAssignmentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,33 +76,9 @@ class SubscriptionController extends Controller
         ]);
     }
 
-    public function pricing()
+    public function pricing(PublicPlanCatalog $catalog)
     {
-        $plans = Plan::query()
-            ->where('status', 1)
-            ->with('benefitItems')
-            ->orderByRaw("CASE billing_cycle WHEN 'monthly' THEN 0 WHEN 'yearly' THEN 1 ELSE 2 END")
-            ->orderBy('amount')
-            ->get();
-        $monthlyPlans = $plans->where('billing_cycle', 'monthly')->values();
-        $yearlyPlans = $plans->where('billing_cycle', 'yearly')->values();
-        $activeSubscription = auth()->check() ? auth()->user()->subscriptions()
-            ->where('status', 'active')
-            ->where('expires_at', '>', now())
-            ->latest()
-            ->first() : null;
-            
-        $temporaryCheckoutEnabled = (bool) config('services.subscriptions.temporary_checkout_enabled', true);
-        $paymentCheckoutEnabled = (bool) config('services.subscriptions.purchases_enabled', false);
-
-        return view('subscriptions.pricing', compact(
-            'plans',
-            'monthlyPlans',
-            'yearlyPlans',
-            'activeSubscription',
-            'temporaryCheckoutEnabled',
-            'paymentCheckoutEnabled'
-        ));
+        return view('subscriptions.pricing', $catalog->data());
     }
 
     public function purchaseWithoutGateway(Request $request, Plan $plan)
@@ -219,8 +196,11 @@ class SubscriptionController extends Controller
             ]);
         }
 
-        $keyId = env('RAZORPAY_KEY', 'rzp_test_dummy');
-        $keySecret = env('RAZORPAY_SECRET', 'dummy_secret');
+        $keyId = config('services.razorpay.key');
+        $keySecret = config('services.razorpay.secret');
+        if (!$keyId || !$keySecret) {
+            return response()->json(['message' => 'Payment checkout unavailable.'], 503);
+        }
         $api = new Api($keyId, $keySecret);
 
         $orderData = [
@@ -236,6 +216,12 @@ class SubscriptionController extends Controller
 
         try {
             $razorpayOrder = $api->order->create($orderData);
+            $request->session()->put('plan_orders.'.$razorpayOrder['id'], [
+                'user' => Auth::id(),
+                'plan' => $plan->id,
+                'amount' => $amountPaise,
+                'coupon' => $request->integer('coupon_id'),
+            ]);
             return response()->json([
                 'order_id' => $razorpayOrder['id'],
                 'amount' => $amountPaise,
@@ -271,8 +257,8 @@ class SubscriptionController extends Controller
             'razorpay_signature' => 'nullable|string',
         ]);
 
-        $keyId = env('RAZORPAY_KEY', 'rzp_test_dummy');
-        $keySecret = env('RAZORPAY_SECRET', 'dummy_secret');
+        $keyId = config('services.razorpay.key');
+        $keySecret = config('services.razorpay.secret');
         
         $plan = Plan::query()->where('status', 1)->findOrFail($validated['plan_id']);
         $amountPaid = $plan->amount - $plan->discount_amount;
@@ -282,18 +268,21 @@ class SubscriptionController extends Controller
 
         if ($couponId) {
             $coupon = Coupon::find($couponId);
-            if ($coupon) {
-                if ($coupon->discount_type === 'fixed') {
-                    $discountAmount = $coupon->discount_value;
-                } else {
-                    $discountAmount = ($amountPaid * $coupon->discount_value) / 100;
-                    if ($coupon->max_discount && $discountAmount > $coupon->max_discount) {
-                        $discountAmount = $coupon->max_discount;
-                    }
-                }
-                $amountPaid = max(0, $amountPaid - $discountAmount);
-                $remainingCycles = $coupon->apply_to_cycles - 1;
+            if (!$coupon || !$coupon->status || $coupon->isExpired() || !$coupon->hasRedemptionsLeft()
+                || !$coupon->isValidForPlan($plan->id)
+                || ($coupon->single_use_per_user && $coupon->users()->where('user_id', Auth::id())->exists())) {
+                return response()->json(['message' => 'This coupon is unavailable for this purchase.'], 422);
             }
+            if ($coupon->discount_type === 'fixed') {
+                $discountAmount = $coupon->discount_value;
+            } else {
+                $discountAmount = ($amountPaid * $coupon->discount_value) / 100;
+                if ($coupon->max_discount && $discountAmount > $coupon->max_discount) {
+                    $discountAmount = $coupon->max_discount;
+                }
+            }
+            $amountPaid = max(0, $amountPaid - $discountAmount);
+            $remainingCycles = $coupon->apply_to_cycles - 1;
         }
 
         if ($amountPaid > 0 && !config('services.subscriptions.purchases_enabled')) {
@@ -307,7 +296,24 @@ class SubscriptionController extends Controller
         $paymentId = $request->razorpay_payment_id;
         $signature = $request->razorpay_signature;
 
-        if ($amountPaid > 0 && strpos($orderId, 'free_plan_') === false) {
+        if ($amountPaid > 0) {
+            $request->validate([
+                'razorpay_payment_id' => 'required|string',
+                'razorpay_signature' => 'required|string',
+            ]);
+            $expectedOrder = [
+                'user' => Auth::id(),
+                'plan' => $plan->id,
+                'amount' => (int) round($amountPaid * 100),
+                'coupon' => $request->integer('coupon_id'),
+            ];
+            if ($request->session()->get('plan_orders.'.$orderId) !== $expectedOrder) {
+                return response()->json(['message' => 'Order details do not match this checkout. Contact support if charged.'], 422);
+            }
+
+            if (!$keyId || !$keySecret) {
+                return response()->json(['message' => 'Payment verification unavailable.'], 503);
+            }
             $api = new Api($keyId, $keySecret);
             try {
                 $attributes = [
@@ -336,6 +342,9 @@ class SubscriptionController extends Controller
                 $remainingCycles,
                 $couponId
             );
+            if ($amountPaid > 0) {
+                $request->session()->forget('plan_orders.'.$orderId);
+            }
 
             return response()->json([
                 'success' => true,
@@ -365,16 +374,20 @@ class SubscriptionController extends Controller
 
     public function handleWebhook(Request $request)
     {
-        $webhookSecret = env('RAZORPAY_WEBHOOK_SECRET');
+        $webhookSecret = config('services.razorpay.webhook_secret');
         $signature = $request->header('X-Razorpay-Signature');
         
-        if ($webhookSecret && $signature) {
-            $api = new Api(env('RAZORPAY_KEY'), env('RAZORPAY_SECRET'));
-            try {
-                $api->utility->verifyWebhookSignature($request->getContent(), $signature, $webhookSecret);
-            } catch (SignatureVerificationError $e) {
-                return response()->json(['success' => false, 'message' => 'Invalid webhook signature'], 400);
-            }
+        if (!$webhookSecret) {
+            return response()->json(['message' => 'Webhook verification unavailable.'], 503);
+        }
+        if (!$signature) {
+            return response()->json(['message' => 'Missing webhook signature.'], 400);
+        }
+        try {
+            $api = new Api(config('services.razorpay.key'), config('services.razorpay.secret'));
+            $api->utility->verifyWebhookSignature($request->getContent(), $signature, $webhookSecret);
+        } catch (SignatureVerificationError $e) {
+            return response()->json(['success' => false, 'message' => 'Invalid webhook signature'], 400);
         }
 
         $payload = $request->all();
@@ -666,8 +679,8 @@ class SubscriptionController extends Controller
             return response()->json(['success' => false, 'message' => 'Top-up is only available when credits are exhausted.'], 400);
         }
 
-        $keyId = env('RAZORPAY_KEY', 'rzp_test_dummy');
-        $keySecret = env('RAZORPAY_SECRET', 'dummy_secret');
+        $keyId = config('services.razorpay.key');
+        $keySecret = config('services.razorpay.secret');
 
         $api = new Api($keyId, $keySecret);
         
@@ -707,8 +720,8 @@ class SubscriptionController extends Controller
             ], 503);
         }
 
-        $keyId = env('RAZORPAY_KEY', 'rzp_test_dummy');
-        $keySecret = env('RAZORPAY_SECRET', 'dummy_secret');
+        $keyId = config('services.razorpay.key');
+        $keySecret = config('services.razorpay.secret');
         
         $orderId = $request->razorpay_order_id;
         $paymentId = $request->razorpay_payment_id;

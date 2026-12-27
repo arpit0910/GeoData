@@ -13,9 +13,10 @@
     ];
 @endphp
 
-<div class="border-b border-white/10 bg-[#090d14]">
+<div class="border-b border-white/10 bg-[#090909]">
     <div class="market-wrap pt-5 sm:pt-7">
         <header>
+            <a class="float-right ml-3 text-sm font-semibold text-amber-400" href="{{ route('solutions.show', 'stocks-mutual-funds') }}">Explore market APIs →</a>
             <a href="{{ route('market.index') }}" class="text-[11px] font-bold uppercase tracking-[.16em] text-amber-400">Markets</a>
             <h1 class="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">@yield('market_heading', 'Market intelligence')</h1>
             <p class="mt-2 max-w-3xl text-sm leading-6 market-muted">@yield('market_subheading', 'Indian market data, organized for quick research.')</p>

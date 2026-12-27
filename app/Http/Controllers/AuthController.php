@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Plan;
 use App\Models\Country;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +20,7 @@ class AuthController extends Controller
      */
     public function showLoginForm()
     {
-        return view('auth.login');
+        return view('auth.login', ['chosen' => $this->chosenPlan()]);
     }
 
     /**
@@ -41,7 +42,7 @@ class AuthController extends Controller
             }
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            return $this->afterSignIn($request->integer('plan'));
         }
 
         throw ValidationException::withMessages([
@@ -54,7 +55,7 @@ class AuthController extends Controller
      */
     public function showRegistrationForm()
     {
-        return view('auth.register');
+        return view('auth.register', ['chosen' => $this->chosenPlan()]);
     }
 
     /**
@@ -93,6 +94,9 @@ class AuthController extends Controller
         }
 
         Auth::login($user);
+        if ($request->integer('plan')) {
+            $request->session()->put('registration_plan', $request->integer('plan'));
+        }
 
         return redirect()->route('profile.complete');
     }
@@ -162,6 +166,23 @@ class AuthController extends Controller
             'city_id' => $request->city_id,
         ]);
 
-        return redirect()->route('dashboard')->with('success', 'Profile completed successfully! Your free account is ready.');
+        return $this->afterSignIn((int) $request->session()->pull('registration_plan'))
+            ->with('success', 'Profile completed successfully! Your free account is ready.');
+    }
+
+    private function chosenPlan(): ?Plan
+    {
+        $id = (int) old('plan', request()->integer('plan'));
+        return $id ? Plan::where('status', 1)->find($id) : null;
+    }
+
+    private function afterSignIn(int $id)
+    {
+        $plan = $id ? Plan::where('status', 1)->whereIn('billing_cycle', ['monthly', 'yearly'])->find($id) : null;
+        if ($plan) {
+            return redirect()->to(route('pricing', ['billing' => $plan->billing_cycle, 'plan' => $plan->id]).'#plan-'.$plan->id);
+        }
+
+        return redirect()->route('dashboard');
     }
 }
