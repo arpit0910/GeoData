@@ -16,6 +16,11 @@ class HomeController extends Controller
         return view('website.home', compact('faqs') + app(PublicExplorer::class)->data() + $this->preview() + $catalog->data());
     }
 
+    public function catalogue(PublicPlanCatalog $catalog)
+    {
+        return view('website.catalogue', app(PublicExplorer::class)->data() + $catalog->data());
+    }
+
     public function solution(string $slug, PublicPlanCatalog $catalog)
     {
         $solution = config('solutions')[$slug] ?? null;
@@ -66,12 +71,17 @@ class HomeController extends Controller
             'company' => 'nullable|string|max:100',
             'monthly_calls' => 'nullable|integer|min:0|max:999999999999',
             'company_fax' => 'prohibited',
+            'products' => 'nullable|array|max:4',
+            'products.*' => ['string', 'distinct', \Illuminate\Validation\Rule::in(array_keys(config('solutions')))],
+            'use_case' => 'nullable|string|max:240',
             'topic' => 'nullable|in:General enquiry,Technical support,Enterprise sales,Product interest',
         ]);
 
         $details = array_filter([
             $request->topic !== 'General enquiry' ? $request->topic : null,
             $request->filled('company') ? 'Company: '.$request->company : null,
+            $request->filled('products') ? 'Products: '.collect($request->products)->map(fn ($slug) => config('solutions.'.$slug.'.name'))->implode(', ') : null,
+            $request->filled('use_case') ? 'Use case: '.$request->use_case : null,
             $request->filled('monthly_calls') ? 'Monthly API calls: '.$request->monthly_calls : null,
         ]);
 

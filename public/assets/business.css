@@ -1,0 +1,47 @@
+.business{padding-block:clamp(36px,6vw,96px);font-size:16px}
+.business>section{padding:clamp(38px,6vw,96px) 0;border-bottom:1px solid var(--line)}
+.business>section:first-child{padding-top:0}
+.business small{font:14px var(--mono);color:var(--gold)}
+.paper .business h1,.paper .business h2{font-size:clamp(38px,5vw,76px);letter-spacing:-.055em;line-height:1.05;margin:16px 0 32px}
+.paper .business h2{font-size:clamp(32px,3.7vw,56px)}
+.business p,.business li{color:var(--secondary);margin:15px 0;max-width:68ch}
+.business a{color:var(--gold);display:inline-block;padding:10px 0;margin-right:18px}
+.business a:hover{text-decoration:underline}
+.business nav,.filters{display:flex;flex-wrap:wrap;gap:8px 22px}
+.business .search{display:block;margin-top:38px}
+.business input:not([type="checkbox"]),.business select,.enterprise-fields input[type=text],.enterprise-fields input[name=use_case]{background:#111;color:#fff;border:1px solid #555;display:block;width:100%;font:inherit;border-radius:6px;padding:13px;margin:8px 0 18px}
+.filters button{color:#bbb;min-height:44px;border-bottom:2px solid transparent}
+.filters button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
+.operation,.scope{border-top:1px solid #333}
+.operation summary,.scope summary{display:grid;grid-template-columns:18% 30% 1fr 20px;gap:10px;align-items:center;min-height:80px;padding:14px 0;list-style:none}
+.scope summary{grid-template-columns:1fr 20px;font-size:20px}
+.operation summary::-webkit-details-marker,.scope summary::-webkit-details-marker{display:none}
+.operation code{color:#ddd;overflow-wrap:anywhere}
+.operation summary span{font-size:14px;color:var(--muted)}
+.operation summary strong{font-weight:530;font-size:clamp(17px,1.45vw,23px)}
+.operation summary:after,.scope summary:after{content:"+";font-size:26px;color:var(--gold)}
+.business details[open]>summary:after{content:"−"}
+.business summary:hover,.business details[open] summary{color:var(--gold)}
+.operation>div{padding:6px 4% 22px 18%}
+.operation pre{background:#111;padding:20px;margin-block:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.business-grid{display:grid;grid-template-columns:minmax(0,37fr) minmax(0,55fr);gap:8%;align-items:start;margin-top:36px}
+.business-grid ol{list-style:decimal;padding-left:24px}
+.business-grid li a{padding:0}
+.business .lab select{width:auto;font:14px var(--mono);padding:6px;margin:0}
+.business .lab{min-width:0}
+.business fieldset,.enterprise-fields{padding-block:14px}
+.business fieldset label,.enterprise-fields label{display:block;padding:9px 0}
+.business input[type=checkbox],.enterprise-fields input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;vertical-align:middle;margin-right:9px}
+.business .estimate-match{display:block;border-block:1px solid var(--line);padding-block:22px;margin-top:18px}
+.estimate-match span{display:block;color:white;font-size:18px;margin-top:10px}
+#estimate-results h3{font-size:clamp(24px,2.5vw,40px);font-weight:520}
+@media(max-width:850px){
+ .business-grid{grid-template-columns:100%;gap:24px}
+ .operation summary{grid-template-columns:minmax(0,1fr) 20px;gap:5px}
+ .operation summary>*{grid-column:1}
+ .operation summary:after{grid-column:2;grid-row:1/4}
+ .operation>div{padding:0 0 18px}
+ .business nav{gap:0;font-size:14px}
+ .filters{gap:4px 15px}
+ .business .lab select{max-width:100%;min-width:0}
+}

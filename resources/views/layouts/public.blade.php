@@ -65,9 +65,10 @@
     }
     </script>
     @include('website.partials.assets')
+    @include('website.partials.orbit-assets')
     @stack('styles')
 </head>
-<body class="{{ request()->routeIs('home','landing.*','solutions.show','about','pricing','contact','faq','status') ? 'paper' : 'midnight' }}">
+<body class="{{ request()->routeIs('home','landing.*','apis','solutions.show','about','pricing','contact','faq','status') ? 'paper' : 'midnight' }}">
     <a href="#content" class="skip-link">Skip to content</a>
     @include('website.partials.navigation')
     <main id="content" class="min-w-0">

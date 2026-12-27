@@ -6,6 +6,7 @@
 
 @section('content')
 @include('subscriptions.catalog')
+@include('website.partials.estimator')
 @include('website.partials.questions')
 @include('website.partials.sales')
 @endsection

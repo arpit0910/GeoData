@@ -10,6 +10,10 @@ for (const file of ['css/all.min.css', 'webfonts/fa-solid-900.woff2', 'webfonts/
 }
 const alpine = path.dirname(require.resolve('alpinejs'));
 fs.copyFileSync(path.join(alpine, 'cdn.min.js'), dest + '/alpine.js');
+for(const library of ['gsap','ScrollTrigger']){
+    const file=library+'.min.js';
+    fs.copyFileSync('node_modules/gsap/dist/'+file, dest+'/'+file);
+}
 const postcss = require('postcss');
 const utilities = require('tailwindcss')({
     content: ['resources/views/{website,auth,subscriptions,market,errors,layouts}/**/*.blade.php',
@@ -19,7 +23,7 @@ postcss([utilities]).process('@tailwind base; @tailwind components; @tailwind ut
     .then(result => fs.writeFileSync(dest + '/utilities.css', result.css));
 
 const marketing = require('tailwindcss')({
-    content: ['resources/views/website/{home,about,solution,contact,faq,status}.blade.php',
+    content: ['resources/views/website/{home,about,solution,contact,faq,status,catalogue}.blade.php',
         'resources/views/website/partials/{navigation,footer,contact-form,playground,solutions,story}.blade.php',
         'resources/views/subscriptions/{_plan-card,catalog,checkout}.blade.php'],
 });

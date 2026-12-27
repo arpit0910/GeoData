@@ -1,5 +1,5 @@
 @php
-    $examples = config('public_examples');
+    $examples = $examples ?? config('public_examples');
     $firstKey = $initial ?? array_key_first($examples);
     $first = $examples[$firstKey];
     $sample = array_key_first($first['samples']);
@@ -45,7 +45,7 @@
 </div>
 @once
     @push('scripts')
-        <script type="application/json" id="example-contracts">@json(config('public_examples'))</script>
-        <script defer src="{{ asset('assets/examples.js') }}"></script>
+        <script type="application/json" id="example-contracts">@json($examples)</script>
+        <script defer src="{{ asset('assets/examples.js') }}?v=6"></script>
     @endpush
 @endonce

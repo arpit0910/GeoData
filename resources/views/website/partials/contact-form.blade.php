@@ -40,7 +40,7 @@
                     <input class="w-full p-3 mt-2 rounded-xl" name="company" autocomplete="organization" maxlength="100" value="{{ old('company') }}">
                 </label>
                 <label>Monthly API calls (optional)
-                    <input class="w-full p-3 mt-2 rounded-xl" name="monthly_calls" type="number" min="0" max="999999999999" value="{{ old('monthly_calls') }}">
+                    <input class="w-full p-3 mt-2 rounded-xl" name="monthly_calls" type="number" min="0" max="999999999999" value="{{ old('monthly_calls', is_numeric(request('volume')) ? request('volume') : '') }}">
                 </label>
                 <div class="md:col-span-2">
                     <label for="subject" class="block text-sm font-bold text-white/80">Subject</label>
@@ -48,10 +48,19 @@
                         <input maxlength="255" id="subject" name="subject" type="text" value="{{ old('subject', $defaultSubject ?? request('subject')) }}" placeholder="How can we help?" class="block w-full rounded-xl border-gray-200 px-5 py-3 text-gray-900 shadow-sm focus:border-amber-500 focus:ring-amber-500 border bg-gray-50 focus:bg-white transition-colors outline-none font-medium" required>
                     </div>
                 </div>
+                @unless(isset($defaultSubject))
+                    <fieldset class="md:col-span-2 enterprise-fields" data-enterprise>
+                        <legend>Products of interest (optional)</legend>
+                        @foreach(config('solutions') as $code=>$product)
+                            <label><input type="checkbox" name="products[]" value="{{ $code }}" @checked(in_array($code,(array)old('products',request('products',[])),true))> {{ $product['name'] }}{{ empty($product['upcoming'])?'':' (planned)' }}</label>
+                        @endforeach
+                        <label>What are you building? (optional)<input name="use_case" maxlength="240" value="{{ old('use_case') }}" placeholder="For example, supplier onboarding"></label>
+                    </fieldset>
+                @endunless
                 <div class="md:col-span-2">
                     <label for="message" class="block text-sm font-bold text-white/80">How can we help you?</label>
                     <div class="mt-2">
-                        <textarea id="message" name="message" maxlength="10000" rows="4" placeholder="Tell us about your project, expected API volume, and any enterprise requirements..." class="block w-full rounded-xl border-gray-200 px-5 py-3 text-gray-900 shadow-sm focus:border-amber-500 focus:ring-amber-500 border bg-gray-50 focus:bg-white transition-colors outline-none font-medium" required>{{ old('message', request('message')) }}</textarea>
+                        <textarea id="message" name="message" maxlength="10000" rows="4" placeholder="Which APIs do you need? Describe the workflow, integration requirements and expected launch date." class="block w-full rounded-xl border-gray-200 px-5 py-3 text-gray-900 shadow-sm focus:border-amber-500 focus:ring-amber-500 border bg-gray-50 focus:bg-white transition-colors outline-none font-medium" required>{{ old('message', request('message')) }}</textarea>
                     </div>
                 </div>
                 <div class="md:col-span-2 pt-2">

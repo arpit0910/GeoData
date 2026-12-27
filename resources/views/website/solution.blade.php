@@ -6,10 +6,10 @@
     $demo = config('public_examples.'.$slug);
     $subject = ($upcoming ? 'Launch interest - ' : 'Sales enquiry - ').$solution['name'].' APIs';
 @endphp
-<div class="next"><div class="location">
+<div class="next orb-feature"><div class="location">
 <section class="wrap hero">
     <div class="copy">
-        <a class="mono" href="{{ route('home') }}#solutions">← All solutions</a>
+        <a class="mono" href="{{ route('apis') }}">← All APIs</a>
         <h1>
             @switch($slug)
                 @case('pincode-address') From PIN to <em>place.</em> @break
@@ -70,5 +70,5 @@
         @if($key!==$slug)<a href="{{ route('solutions.show',$key) }}">{{ $entry['name'] }} ↗</a>@endif
     @endforeach
 </nav>
-@include('website.partials.sales')
+<div class="orbit">@include('website.partials.outro')</div>
 @endsection

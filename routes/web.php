@@ -42,6 +42,7 @@ use App\Http\Controllers\Admin\StockNudgeController as AdminStockNudgeController
 use App\Http\Controllers\SitemapController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/apis', [HomeController::class, 'catalogue'])->name('apis');
 Route::get('/solutions/{slug}', [HomeController::class, 'solution'])->name('solutions.show');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/landing-v1', [HomeController::class, 'landing'])->name('landing.v1');

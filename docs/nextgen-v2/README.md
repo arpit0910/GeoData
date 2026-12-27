@@ -1,3 +1,5 @@
+See the [approved amber design and current browser review](../cinematic/implementation.md) for the latest homepage and solution views.
+
 # SetuGeo NextGen · visual approval
 
 The split concept was approved for implementation and integrated into the local Laravel site. [Open the site](http://127.0.0.1:8000/) · [Implementation, tests and release notes](delivery.md). No deployment.

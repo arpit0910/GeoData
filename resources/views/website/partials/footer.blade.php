@@ -2,7 +2,7 @@
     <div class="sg-wrap">
         <div class="foot-grid">
             <div>
-                <a href="{{ route('home') }}"><img fetchpriority="low" src="{{ asset('assets/img/logo.png') }}" width="132" height="52" alt="SetuGeo"></a>
+                <a href="{{ route('home') }}"><img fetchpriority="low" src="{{ asset('assets/img/logo.png') }}" srcset="{{ asset('assets/img/logo-525.png') }} 525w" sizes="175px" width="132" height="52" alt="SetuGeo"></a>
                 <div class="socials">
                     @foreach(['twitter'=>'https://twitter.com/setugeo','github'=>'https://github.com/setugeo','linkedin'=>'https://linkedin.com/company/setugeo'] as $network => $href)
                         <a href="{{ $href }}" aria-label="{{ ucfirst($network) }}"><i class="fab fa-{{ $network }}"></i></a>
@@ -17,6 +17,8 @@
             </div>
             <div>
                 <h2>Developers</h2>
+                <a href="{{ route('apis') }}">API catalogue</a>
+                <a href="{{ route('apis') }}#finder">Find the right API</a>
                 <a href="{{ route('docs') }}">Documentation</a>
                 <a href="{{ route('docs') }}#playground">API playground</a>
                 <a href="{{ route('docs') }}#getting-started">Getting started</a>
@@ -24,6 +26,7 @@
             </div>
             <div>
                 <h2>Resources</h2>
+                <a href="{{ route('pricing') }}#estimate">Plan calculator</a>
                 <a href="{{ route('market.index') }}">Live Market</a>
                 <a href="{{ route('technology-news.index') }}">Technology News</a>
                 <a href="{{ route('pricing') }}">Plans & pricing</a>

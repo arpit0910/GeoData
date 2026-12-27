@@ -1,10 +1,11 @@
 # V2 public route inventory
 
-464 Laravel routes inspected. The table covers public views, authentication and their supporting actions. The protected API, dashboard, admin and internal routes remain unchanged. See [delivery](delivery.md) for the browser matrix, coverage limits and PHP checks.
+The original audit inspected 464 Laravel routes. The catalogue was added during the cinematic redesign. The table covers public views, authentication and their supporting actions. The protected API, dashboard, admin and internal routes remain unchanged. See [delivery](delivery.md) for the browser matrix, coverage limits and PHP checks.
 
 |Name|Method and URL|Action|View or result|Function|V2 state|V2 checks|
 |---|---|---|---|---|---|---|
 |home|GET /|HomeController@index|website.home|Solutions config, plan catalog, FAQ|Integrated|Local browser|
+|apis|GET /apis|HomeController@catalogue|website.catalogue|Search, workflows, coverage and sample requests|Integrated|Local browser|
 |about|GET /about|HomeController@about|website.about|Public Blade layout|Integrated|Local browser|
 |api.market.demo.data|GET /api/market-demo/data|MarketController@data|Data / binary|Public Blade layout|Preserved|Outside visual matrix|
 |api.market.data|GET /api/market/data|MarketController@data|Data / binary|Public Blade layout|Preserved|Outside visual matrix|

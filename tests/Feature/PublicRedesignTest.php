@@ -10,6 +10,46 @@ class PublicRedesignTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_home_links_solution_directory_and_samples_to_catalogue_and_pricing(): void
+    {
+        $page = $this->get('/')->assertOk()
+            ->assertSeeInOrder(['id="network"', 'id="workflow"', 'id="solutions"', 'id="location"', 'id="banking"', 'id="markets"', 'id="vehicles"', 'id="rest-api"', 'id="pricing"'], false)
+            ->assertSee(route('apis', ['workflow' => 'marketplace']).'#finder', false)
+            ->assertSee(route('pricing').'#estimate', false)
+            ->assertSee(route('solutions.show', 'rc-verification-challan').'#interest', false)
+            ->assertSee('Coming soon');
+
+        foreach (['pincode-address', 'banking-currency'] as $slug) {
+            foreach (array_keys(config("public_examples.$slug.samples")) as $key) {
+                $page->assertSee('data-key="'.$key.'"', false);
+            }
+        }
+    }
+
+    public function test_catalogue_examples_and_sales_selection(): void
+    {
+        $this->get('/apis')->assertOk()->assertSee('API finder')->assertSee('Coming soon');
+        $this->get('/pricing')->assertOk()->assertSee('Plan calculator');
+        foreach (config('api_directory') as $entries) {
+            foreach ($entries as [$name,$path]) {
+                if (!$path) continue;
+                $url = '/api/v1/'.str_replace('{isin}', 'INF846K01WO1', $path);
+                $route = app('router')->getRoutes()->match(Request::create($url));
+                $this->assertContains('auth:sanctum',$route->middleware(),$name);
+            }
+        }
+        $form = [
+            'first-name'=>'Test','last-name'=>'Enquiry','email'=>'api@example.org',
+            'subject'=>'Sales','message'=>'Please advise','topic'=>'Enterprise sales',
+            'products'=>['banking-currency'],'use_case'=>'Payouts'
+        ];
+        $this->post('/contact',array_replace($form,['products'=>['invalid']]))->assertSessionHasErrors('products.0');
+        $this->post('/contact',$form)->assertSessionHas('success');
+        $this->assertDatabaseHas('website_queries',[
+            'message'=>"Enterprise sales\nProducts: Banking & Currency\nUse case: Payouts\n\nPlease advise",
+        ]);
+    }
+
     public function test_explorer_uses_dated_index_samples_and_keeps_other_fields_private(): void
     {
         $this->mock(\App\Services\IndexService::class)

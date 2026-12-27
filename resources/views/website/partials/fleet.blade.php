@@ -35,5 +35,6 @@
     @endforeach
     <path d="M118 193V201M118 197H432M432 193V201M20 82V68H34M526 68H540V82M540 157V171H526M34 171H20V157" stroke="#ffae21" stroke-width="2" fill="none"/>
 </svg>
-<details><summary>Planned checks · Coming soon</summary><p>Registration certificate details and challan lookups. Coverage and launch date remain unconfirmed.</p></details></div>
+@empty($illustrationOnly)<details><summary>Planned checks · Coming soon</summary><p>Registration certificate details and challan lookups. Coverage and launch date remain unconfirmed.</p></details>@endempty
+</div>
 

@@ -14,7 +14,7 @@ class PublicPlanCatalog
             ->with(['benefitItems', 'features'])->orderBy('amount')->get();
 
         $startingPrices = [];
-        if (request()->routeIs('home')) {
+        if (request()->routeIs('home','apis')) {
             foreach (config('solutions') as $slug => $item) {
                 if (!empty($item['upcoming'])) {
                     continue;
@@ -59,7 +59,7 @@ class PublicPlanCatalog
         ];
     }
 
-    private function covers(Plan $plan, array $solution): bool
+    public function covers(Plan $plan, array $solution): bool
     {
         foreach ($solution['features'] as $key) {
             if (!$plan->hasFeature($key)) {

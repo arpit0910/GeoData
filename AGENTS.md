@@ -37,3 +37,24 @@ Before implementing frontend changes, activate the relevant project skills. Read
 See [Codex environment and installation report](docs/codex-environment.md) for versions, commands, upstream sources and limitations.
 
 The split NextGen composition was approved for integration. Preserve its product explorer, named sales routes and sample labels. Run `node docs/nextgen-v2/verify.cjs` against the local app on port 8000 when changing the interactive journey. Recheck secondary pages and activation flows separately.
+
+## Cinematic public website workflow
+
+The new journey requires fresh visual approval before applying it to Laravel routes. Keep previews in docs/cinematic with rendered files under private storage. Preserve the earlier rules and use this order for cinematic work.
+
+1. SetuGeo product truth, original satellite and wordmark proportions, neutral black, white and #ffae21.
+2. Laravel architecture, authorization, privacy and commercial rules.
+3. $unslop
+4. $frontend-design
+5. $setugeo-creative-direction
+6. $ui-ux-pro-max
+7. $scroll-storytelling
+8. $interactive-product-visualization
+9. Laravel Boost guidance via $laravel-best-practices and $tailwindcss-development. Confirm versions with Context7 and the project source.
+10. $web-design-guidelines
+11. $setugeo-conversion-design with relevant marketing skills.
+12. $design-slop
+13. $cinematic-website-qa
+14. Inspect actual browser output, correct defects and repeat.
+
+Read each relevant SKILL.md before work. Storyboard the transformation from input through the API to the business outcome. Drive shared visual transitions with GSAP and ScrollTrigger using native scrolling. Test fast and reverse movement, history, reduced motion, touch, keyboard, no JS, resize and reload. Keep content and actions usable without the timeline. Test Chromium and WebKit at 320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440, 1600 and 1920 pixels. Measure performance, check Axe and record mobile and desktop scroll evidence. Preserve real catalog pricing, log no personal data or request values and never claim a conversion gain without measurements. Present the working prototype to the user before rollout.

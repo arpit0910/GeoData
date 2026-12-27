@@ -8,6 +8,7 @@
                 <h2>{{ isset($solution) ? 'Plans for '.$solution['name'] : 'Plans & pricing' }}</h2>
             @endif
             <p>Prices in INR. Compare API credits and features or <a href="{{ route('contact', ['subject' => 'Pricing enquiry - '.($solution['name'] ?? 'SetuGeo APIs')]) }}">talk to sales</a>.</p>
+            @if($pricingPage)<a class="sg-more" href="#estimate">Estimate usage and find a plan ↓</a>@endif
         </div>
         <div class="sg-billing" role="group" aria-label="Billing cycle">
             @foreach($cycles as $cycle => $items)

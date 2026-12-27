@@ -2,22 +2,34 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>35),{passive:true});
 const menu=$('.sg-top');
-menu?.addEventListener('focusout',e=>{
-  if(e.relatedTarget && !menu.contains(e.relatedTarget))all('.sg-top details').forEach(d=>d.open=false)
-});
-function closeMenus(){
-  const open=$('.products[open]') || $('.mobile[open]');
-  if(open){open.open=false;open.querySelector('summary').focus({preventScroll:true})}
+if(menu){
+ const mobile=menu.querySelector('.mobile');
+ const groups=all('.sg-top .products');
+ function closeOthers(except){
+   for(const group of groups)if(group!==except)group.open=false;
+ }
+ for(const group of groups){
+   group.addEventListener('toggle',()=>{if(group.open)closeOthers(group)});
+ }
+ mobile.addEventListener('toggle',()=>{if(!mobile.open)closeOthers()});
+ menu.addEventListener('focusout',e=>{
+   if(!e.relatedTarget)return;
+   // On touch, collapsing the preceding section before click would move the next summary.
+   if(!mobile.open)closeOthers(e.relatedTarget.closest('.products'));
+   if(!menu.contains(e.relatedTarget))mobile.open=false;
+ });
+ document.addEventListener('keydown',e=>{
+   if(e.key!=='Escape')return;
+   const open=groups.find(group=>group.open)||(mobile.open?mobile:null);
+   if(open){open.open=false;open.querySelector('summary').focus({preventScroll:true})}
+ });
+ document.addEventListener('click',e=>{
+   const link=e.target.closest('a');
+   closeOthers(link?null:e.target.closest('.products'));
+   if(link||!menu.contains(e.target))mobile.open=false;
+ });
+ matchMedia('(min-width:1141px)').addEventListener('change',()=>{mobile.open=false;closeOthers()});
 }
-menu?.querySelector('.mobile')?.addEventListener('toggle',e=>{
-  if(!e.target.open)menu.querySelector('.products').open=false;
-});
-menu?.addEventListener('focusout',e=>{
-  const products=menu.querySelector('.products');
-  if(e.relatedTarget && !products.contains(e.relatedTarget))products.open=false;
-});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
-addEventListener('click',e=>{if(!e.target.closest('.products') && $('.products[open]'))$('.products[open]').open=false; if(!e.target.closest('.sg-top') && $('.mobile[open]'))$('.mobile[open]').open=false});
 function selectButton(selector,button){all(selector).forEach(b=>b.setAttribute('aria-pressed',b===button))}
 if($('.explorer')) {
  const copy=$('.explorer [data-copy]'), compact=matchMedia('(max-width:680px)');
