@@ -13,14 +13,20 @@ class IndexService
     /**
      * Get the latest market snapshot for all indices.
      */
-    public function getSnapshot(?string $exchange = null): Collection
+    public function getSnapshot(?string $exchange = null, ?array $indexCodes = null): Collection
     {
-        return Cache::remember('index_snapshot_v2_' . ($exchange ?? 'all'), now()->addSeconds(30), function () use ($exchange) {
+        $indexScope = $indexCodes ? implode(',', $indexCodes) : 'all';
+        $cacheKey = 'index_snapshot_v2_' . ($exchange ?? 'all') . '.' . sha1($indexScope);
+
+        return Cache::remember($cacheKey, now()->addSeconds(30), function () use ($exchange, $indexCodes) {
             $latestDate = IndexPrice::max('traded_date');
 
             $query = Index::query();
             if ($exchange) {
                 $query->where('exchange', strtoupper($exchange));
+            }
+            if ($indexCodes) {
+                $query->whereIn('index_code', $indexCodes);
             }
 
             return $query->with(['quote', 'prices' => function($q) use ($latestDate) {

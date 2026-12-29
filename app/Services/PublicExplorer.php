@@ -33,7 +33,7 @@ class PublicExplorer
     {
         $indices = $funds = [];
         try {
-            foreach (app(IndexService::class)->getSnapshot() as $index) {
+            foreach (app(IndexService::class)->getSnapshot(null, ['NIFTY_50', 'NIFTY_BANK']) as $index) {
                 if (in_array($index['code'], ['NIFTY_50','NIFTY_BANK']) && isset($index['close'], $index['updated_at'])) {
                     $indices[$index['code']] = [array_intersect_key($index,array_flip(['code','name','open','high','low','close','change_percent','updated_at']))];
                 }

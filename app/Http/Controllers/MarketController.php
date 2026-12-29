@@ -492,9 +492,7 @@ class MarketController extends Controller
 
     private function getStocksQuery(Request $request)
     {
-        $latestPriceSub = DB::table('equity_prices')
-            ->select('isin', DB::raw('MAX(id) as latest_price_id'))
-            ->groupBy('isin');
+        $latestPriceSub = app(\App\Services\LatestEquityPriceQuery::class)->forActiveEquities();
 
         $query = DB::table('equities')
             ->leftJoin('equity_quotes', 'equities.isin', '=', 'equity_quotes.isin')

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\EquityApiController;
 use App\Http\Controllers\Api\MarketDataController;
 use App\Http\Controllers\Api\MfApiController;
 use App\Models\Equity;
+use App\Models\EquityPrice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,19 @@ class MarketMetadataVisibilityTest extends TestCase
             'upstox_synced_at' => now(),
         ]);
 
+        EquityPrice::create([
+            'equity_id' => $equity->id,
+            'isin' => $equity->isin,
+            'traded_date' => '2026-10-27',
+            'nse_prev_close' => 100,
+        ]);
+        EquityPrice::create([
+            'equity_id' => $equity->id,
+            'isin' => $equity->isin,
+            'traded_date' => '2026-10-28',
+            'nse_prev_close' => 110,
+        ]);
+
         $equities = app(EquityApiController::class)
             ->index(Request::create('/api/v1/equities'));
         $equityPayload = json_decode($equities->getContent(), true, 512, JSON_THROW_ON_ERROR);
@@ -60,6 +74,7 @@ class MarketMetadataVisibilityTest extends TestCase
         $this->assertTrue($stockPayload['data'][0]['mtf_enabled']);
         $this->assertEquals(5.0, $stockPayload['data'][0]['tick_size']['nse']);
         $this->assertEquals(100000.0, $stockPayload['data'][0]['freeze_quantity']['nse']);
+        $this->assertSame(110.0, (float) $stockPayload['data'][0]['previous_close']);
         $this->assertStringNotContainsString('instrument_key', $stocks->getContent());
 
         $admin = $this->createAdminUser();

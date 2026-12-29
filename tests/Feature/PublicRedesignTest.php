@@ -54,7 +54,7 @@ class PublicRedesignTest extends TestCase
     {
         \Illuminate\Support\Facades\Cache::forget('public.explorer.v2.'.app()->environment());
         $this->mock(\App\Services\IndexService::class)
-            ->shouldReceive('getSnapshot')->once()->andReturn(collect([
+            ->shouldReceive('getSnapshot')->once()->with(null, ['NIFTY_50', 'NIFTY_BANK'])->andReturn(collect([
                 ['code'=>'NIFTY_50', 'name'=>'Sample index', 'close'=>123, 'updated_at'=>'2026-01-01', 'internal'=>'omit'],
                 ['code'=>'NIFTY_BANK', 'name'=>'Undated', 'close'=>456],
             ]));
