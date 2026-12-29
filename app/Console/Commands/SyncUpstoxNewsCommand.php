@@ -246,6 +246,18 @@ class SyncUpstoxNewsCommand extends Command
         $isNew = ! $news->exists;
         $sourceChanged = ! $news->exists || ! hash_equals((string) $news->source_hash, $sourceHash);
 
+        if ($sourceChanged && $news->thumbnail_is_ai_generated) {
+            $providerImage = trim((string) ($article['thumbnail'] ?? ''));
+            $news->forceFill([
+                'thumbnail' => $providerImage !== '' ? $providerImage : null,
+                'thumbnail_check' => $providerImage !== '' ? MarketNews::THUMBNAIL_PENDING : MarketNews::THUMBNAIL_CLEAR,
+                'thumbnail_is_ai_generated' => false,
+                'thumbnail_generation_status' => 'pending',
+                'thumbnail_ai_model' => null,
+                'thumbnail_ai_generated_at' => null,
+            ]);
+        }
+
         $thumbnails->prepare($news, $article['thumbnail'] ?? null);
         $news->fill([
             'isin' => $isin,

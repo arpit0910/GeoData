@@ -7,6 +7,9 @@ use App\Models\User;
 use App\Services\NvidiaNewsRewriter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminMarketNewsTest extends TestCase
@@ -40,10 +43,112 @@ class AdminMarketNewsTest extends TestCase
             ->assertSee('Source title')
             ->assertSee('Regenerated title')
             ->assertSee('View Details')
+            ->assertSee('Generate thumbnail')
             ->assertSee('Generating news content')
             ->assertSee('news-generation-bar')
             ->assertSee('Draft changed a numerical fact.')
             ->assertDontSee('Published market story');
+    }
+
+    public function test_admin_can_generate_ai_thumbnail_for_a_story_and_api_returns_it(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $news = MarketNews::create([
+            'title' => 'Verified market update about a company expansion',
+            'summary' => 'The company announced an expansion plan following its latest quarterly update.',
+            'source_hash' => hash('sha256', 'company expansion'),
+            'editorial_status' => MarketNews::STATUS_READY,
+            'is_published' => false,
+            'rewritten_at' => now(),
+            'published_at' => now(),
+        ]);
+        $news->publishArticle($admin->id);
+        Storage::fake('public');
+        config([
+            'services.nvidia.api_key' => 'fixture-key',
+            'services.nvidia.image_endpoint' => 'https://ai.api.nvidia.test/v1/genai/black-forest-labs/flux-3-image-klein',
+        ]);
+
+        ob_start();
+        $image = imagecreatetruecolor(640, 360);
+        imagefill($image, 0, 0, imagecolorallocate($image, 22, 34, 48));
+        imagejpeg($image, null, 82);
+        imagedestroy($image);
+        $jpeg = ob_get_clean();
+        Http::fake(['*' => Http::response(['artifacts' => [[
+            'finishReason' => 'SUCCESS', 'base64' => base64_encode($jpeg),
+        ]]])]);
+        $detector = $this->mock(\App\Services\ThumbnailTextDetector::class);
+        $detector->shouldReceive('isAvailable')->once()->andReturn(true);
+        $detector->shouldReceive('containsUpstox')->once()->with($jpeg)->andReturn(false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.market-news.generate-thumbnail', $news))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $news->refresh();
+        $this->assertTrue($news->thumbnail_is_ai_generated);
+        $this->assertSame('ready', $news->thumbnail_generation_status);
+        $this->assertNotNull($news->thumbnail_ai_generated_at);
+        Storage::disk('public')->assertExists($news->getRawOriginal('thumbnail'));
+        $thumbnailUrl = route('market.news.thumbnail', [
+            'marketNews' => $news,
+            'v' => pathinfo($news->getRawOriginal('thumbnail'), PATHINFO_FILENAME),
+        ]);
+
+        $this->getJson('/api/v1/market/news')
+            ->assertOk()
+            ->assertJsonPath('data.0.thumbnail', $thumbnailUrl)
+            ->assertJsonPath('data.0.thumbnail_is_ai_generated', true);
+        $this->get($thumbnailUrl)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://ai.api.nvidia.test/v1/genai/black-forest-labs/flux-3-image-klein'
+            && $request['width'] === 1280 && $request['height'] === 720);
+    }
+
+    public function test_background_thumbnail_command_processes_stories_queued_when_ready_for_publication(): void
+    {
+        $ready = MarketNews::create([
+            'title' => 'Verified expansion update for a listed company',
+            'summary' => 'The company outlined an expansion plan after its latest results.',
+            'source_hash' => hash('sha256', 'expansion'),
+            'editorial_status' => MarketNews::STATUS_READY,
+            'thumbnail_generation_status' => 'pending',
+            'published_at' => now(),
+        ]);
+        $pending = MarketNews::create([
+            'title' => 'Pending source update',
+            'summary' => 'This story has not reached review.',
+            'source_hash' => hash('sha256', 'pending'),
+            'editorial_status' => MarketNews::STATUS_PENDING,
+            'thumbnail_generation_status' => 'pending',
+            'published_at' => now()->subMinute(),
+        ]);
+        Storage::fake('public');
+        config([
+            'services.nvidia.api_key' => 'fixture-key',
+            'services.nvidia.image_endpoint' => 'https://ai.api.nvidia.test/v1/genai/black-forest-labs/flux-3-image-klein',
+        ]);
+        ob_start();
+        $image = imagecreatetruecolor(640, 360);
+        imagefill($image, 0, 0, imagecolorallocate($image, 22, 34, 48));
+        imagejpeg($image, null, 82);
+        imagedestroy($image);
+        $jpeg = ob_get_clean();
+        Http::fake(['*' => Http::response(['artifacts' => [[
+            'finishReason' => 'SUCCESS', 'base64' => base64_encode($jpeg),
+        ]]])]);
+        $detector = $this->mock(\App\Services\ThumbnailTextDetector::class);
+        $detector->shouldReceive('isAvailable')->once()->andReturn(true);
+        $detector->shouldReceive('containsUpstox')->once()->with($jpeg)->andReturn(false);
+
+        $this->artisan('market:generate-news-thumbnails', ['--limit' => 2])->assertSuccessful();
+
+        $this->assertTrue($ready->fresh()->thumbnail_is_ai_generated);
+        $this->assertSame('ready', $ready->fresh()->thumbnail_generation_status);
+        $this->assertFalse($pending->fresh()->thumbnail_is_ai_generated);
+        $this->assertSame('pending', $pending->fresh()->thumbnail_generation_status);
+        Http::assertSentCount(1);
     }
 
     public function test_admin_can_view_full_comparison_and_bulk_approve_ready_drafts(): void
@@ -74,6 +179,7 @@ class AdminMarketNewsTest extends TestCase
             ->assertSee('market data provider source headline 1')
             ->assertSee('Regenerated headline 1')
             ->assertSee('Extracted source article')
+            ->assertSee('Generate AI thumbnail')
             ->assertSee('Approve & Publish', false);
 
         $this->post(route('admin.market-news.bulk-approve'), [

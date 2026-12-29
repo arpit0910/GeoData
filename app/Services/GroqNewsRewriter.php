@@ -179,6 +179,7 @@ class GroqNewsRewriter
                 'summary' => $summary,
                 'editorial_status' => MarketNews::STATUS_READY,
                 'is_published' => false,
+                'thumbnail_generation_status' => $news->thumbnail_is_custom ? 'skipped' : 'pending',
                 'rewrite_model' => $usedModel,
                 'rewrite_version' => self::REWRITE_VERSION,
                 'rewrite_error' => null,

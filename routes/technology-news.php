@@ -5,6 +5,7 @@ use App\Http\Controllers\TechnologyNewsController;
 use App\Http\Controllers\Admin\TechnologyNewsController as AdminNews;
 
 Route::get('/technology-news', [TechnologyNewsController::class, 'index'])->name('technology-news.index')->middleware('throttle:60,1,technology-news-public');
+Route::get('/technology-news/{slug}/thumbnail', [TechnologyNewsController::class, 'thumbnail'])->name('technology-news.thumbnail')->middleware('throttle:60,1,technology-news-public');
 Route::get('/technology-news/{slug}', [TechnologyNewsController::class, 'show'])->name('technology-news.show')->middleware('throttle:60,1,technology-news-public');
 
 Route::middleware(['auth', 'throttle:30,1,technology-news-admin'])->prefix('admin/technology-news')->name('admin.technology-news.')->group(function () {

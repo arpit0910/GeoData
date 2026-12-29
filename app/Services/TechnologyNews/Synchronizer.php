@@ -138,6 +138,14 @@ class Synchronizer
                             $existing->editorial_status = NewsArticle::STATUS_PENDING;
                             $existing->rewrite_retry_at = null;
                             $existing->rewrite_error = null;
+                            $existing->generated_thumbnail_path = null;
+                            $existing->thumbnail_generated_at = null;
+                            $existing->thumbnail_model = null;
+                            $existing->thumbnail_status = 'pending';
+                            $existing->thumbnail_attempts = 0;
+                        } elseif (! empty($existing->generated_thumbnail_path)) {
+                            // A provider refresh must not replace an already-generated thumbnail for unchanged copy.
+                            unset($updates['image_url'], $updates['image_alt']);
                         }
                         $existing->fill($updates);
                         if (!$existing->editorial_category) { $existing->category_id = $this->categoryId($data); }
@@ -149,7 +157,8 @@ class Synchronizer
                 $article = NewsArticle::create($data + ['source_id' => $source->id,
                     'publisher_name' => $source->source_type === 'hackernews' ? parse_url($data['original_url'], PHP_URL_HOST) : $source->name,
                     'category_id' => $this->categoryId($data), 'slug' => Str::limit(Str::slug($data['title']), 120, '').'-'.Str::lower(Str::random(12)),
-                    'fetched_at' => now('UTC'), 'last_seen_at' => now('UTC'), 'status' => 'published']);
+                    'fetched_at' => now('UTC'), 'last_seen_at' => now('UTC'), 'status' => 'published',
+                    'thumbnail_status' => 'pending']);
                 DB::table('news_article_references')->insert(['source_id' => $source->id, 'source_article_id' => $data['source_article_id'], 'article_id' => $article->id, 'last_seen_at' => now('UTC')]);
                 if ($source->source_type === 'newsapi') {
                     return 'inserted';

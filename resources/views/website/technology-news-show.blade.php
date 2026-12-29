@@ -12,8 +12,8 @@
         'mainEntityOfPage'=>route('technology-news.show',$technologyNews->slug),
         'publisher'=>['@type'=>'Organization','name'=>'SetuGeo'],
     ];
-    if (str_starts_with((string) $technologyNews->image_url, 'https://')) {
-        $articleMetadata['image'] = $technologyNews->image_url;
+    if (str_starts_with((string) $technologyNews->image_url, 'https://') || (str_starts_with((string) $technologyNews->image_url, '/') && !str_starts_with((string) $technologyNews->image_url, '//'))) {
+        $articleMetadata['image'] = str_starts_with((string) $technologyNews->image_url, '/') ? url($technologyNews->image_url) : $technologyNews->image_url;
     }
 @endphp
 <script type="application/ld+json">@json($articleMetadata)</script>

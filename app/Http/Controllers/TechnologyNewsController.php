@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\{NewsArticle, NewsCategory, NewsSource};
 use App\Services\TechnologyNews\NewsCache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class TechnologyNewsController extends Controller
 {
@@ -39,6 +40,9 @@ class TechnologyNewsController extends Controller
         return ['id' => $article->id, 'slug' => $article->slug, 'title' => $article->ai_title,
             'description' => $article->ai_summary, 'content' => $article->ai_content,
             'original_url' => $article->original_url, 'publisher_name' => $article->publisher_name,
+            'image_url' => $article->image_url ? (str_starts_with($article->image_url, '/') ? url($article->image_url) : $article->image_url) : null,
+            'image_alt' => $article->image_alt,
+            'image_is_ai_generated' => ! empty($article->generated_thumbnail_path),
             'article_url' => route('technology-news.show', $article->slug),
             'author_name' => $article->author_name, 'published_at' => $article->published_at->utc()->toIso8601String(),
             'category' => $article->category, 'tags' => $article->ai_tags, 'source' => ['id' => $article->source_id, 'name' => $article->source->name],
@@ -81,5 +85,19 @@ class TechnologyNewsController extends Controller
         return view('website.technology-news-show', ['technologyNews' => $article,
             'related' => NewsArticle::published()->where('id', '<>', $article->id)->where('category_id', $article->category_id)
                 ->latest('published_at')->limit(3)->get(['id', 'slug', 'ai_title', 'published_at'])]);
+    }
+
+    public function thumbnail(string $slug)
+    {
+        $article = NewsArticle::published()->where('slug', $slug)->firstOrFail();
+        abort_unless($article->generated_thumbnail_path
+            && Storage::disk('public')->exists($article->generated_thumbnail_path), 404);
+
+        return Storage::disk('public')->response(
+            $article->generated_thumbnail_path,
+            'technology-news-'.$article->id.'.jpg',
+            ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'public, max-age=31536000, immutable', 'X-Content-Type-Options' => 'nosniff'],
+            'inline'
+        );
     }
 }

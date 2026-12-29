@@ -25,7 +25,7 @@ class MarketNewsThumbnailService
     /** Called before the importer replaces the previous provider metadata. */
     public function prepare(MarketNews $news, ?string $url): void
     {
-        if ($news->thumbnail_is_custom) {
+        if ($news->thumbnail_is_custom || $news->thumbnail_is_ai_generated) {
             return;
         }
         $url = trim((string) $url);
@@ -72,6 +72,10 @@ class MarketNewsThumbnailService
                     'thumbnail' => $path,
                     'thumbnail_check' => MarketNews::THUMBNAIL_CLEAR,
                     'thumbnail_is_custom' => true,
+                    'thumbnail_is_ai_generated' => false,
+                    'thumbnail_generation_status' => 'skipped',
+                    'thumbnail_ai_model' => null,
+                    'thumbnail_ai_generated_at' => null,
                 ])->save();
                 DB::afterCommit(fn () => Cache::forget('website.market.overview'));
                 return $previous;
@@ -80,7 +84,7 @@ class MarketNewsThumbnailService
             $disk->delete($path);
             throw $exception;
         }
-        if ($previous && str_starts_with($previous, 'news-thumbnails/uploads/')
+        if ($previous && (str_starts_with($previous, 'news-thumbnails/uploads/') || str_starts_with($previous, 'news-thumbnails/ai/'))
             && ! MarketNews::where('thumbnail', $previous)->exists()) {
             $disk->delete($previous);
         }

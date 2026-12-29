@@ -32,6 +32,10 @@ class MarketNews extends Model
         'raw_data',
         'thumbnail_check',
         'thumbnail_is_custom',
+        'thumbnail_generation_status',
+        'thumbnail_ai_model',
+        'thumbnail_ai_generated_at',
+        'thumbnail_generation_attempts',
         'original_title',
         'original_summary',
         'original_content',
@@ -55,6 +59,11 @@ class MarketNews extends Model
         'title',
         'summary',
         'thumbnail',
+        'thumbnail_is_ai_generated',
+        'thumbnail_generation_status',
+        'thumbnail_ai_model',
+        'thumbnail_ai_generated_at',
+        'thumbnail_generation_attempts',
         'article_url',
         'source',
         'published_at',
@@ -82,6 +91,9 @@ class MarketNews extends Model
         'rewrite_retry_at' => 'datetime',
         'source_fetched_at' => 'datetime',
         'reviewed_at' => 'datetime',
+        'thumbnail_is_ai_generated' => 'boolean',
+        'thumbnail_ai_generated_at' => 'datetime',
+        'thumbnail_generation_attempts' => 'integer',
     ];
 
     public function equity()
@@ -159,12 +171,16 @@ class MarketNews extends Model
 
     public function publishArticle(?int $reviewer, array $sourceFields = []): bool
     {
-        $published = self::query()->whereKey($this->id)->update($sourceFields + [
+        $publication = [
             'is_published' => true,
             'editorial_status' => self::STATUS_PUBLISHED,
             'reviewed_at' => now(),
             'reviewed_by' => $reviewer,
-        ]);
+        ];
+        if (! $this->thumbnail_is_custom && ! $this->thumbnail_is_ai_generated) {
+            $publication['thumbnail_generation_status'] = 'pending';
+        }
+        $published = self::query()->whereKey($this->id)->update($sourceFields + $publication);
         if ($published) {
             Cache::forget('website.market.overview');
         }

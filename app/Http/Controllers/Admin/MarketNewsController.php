@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MarketNews;
 use App\Services\NvidiaNewsRewriter;
 use App\Services\MarketNewsThumbnailService;
+use App\Services\MarketNewsAiThumbnailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -79,6 +80,29 @@ class MarketNewsController extends Controller
             return back()->withErrors(['thumbnail' => 'The thumbnail could not be saved. Please try again.']);
         }
         return back()->with('success', 'Thumbnail saved. This image will be used for the story.');
+    }
+
+    public function generateThumbnail(MarketNews $marketNews, MarketNewsAiThumbnailService $thumbnails): RedirectResponse|JsonResponse
+    {
+        set_time_limit(150);
+
+        try {
+            $result = $thumbnails->generate($marketNews, true);
+            $message = $result === 'generated'
+                ? "AI thumbnail generated for news #{$marketNews->id}."
+                : 'Thumbnail generation was skipped because this story is already being processed.';
+
+            return request()->expectsJson()
+                ? response()->json(['message' => $message, 'generated' => $result === 'generated'])
+                : back()->with($result === 'generated' ? 'success' : 'error', $message);
+        } catch (Throwable $exception) {
+            report($exception);
+            $message = "AI thumbnail generation failed for news #{$marketNews->id}. The existing image was kept.";
+
+            return request()->expectsJson()
+                ? response()->json(['message' => $message], 422)
+                : back()->with('error', $message);
+        }
     }
 
     public function regenerate(MarketNews $marketNews, NvidiaNewsRewriter $rewriter): RedirectResponse|JsonResponse

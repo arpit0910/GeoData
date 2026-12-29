@@ -20,6 +20,7 @@ class Providers
             return ['items' => array_map(fn ($r) => !is_array($r) ? [] : [
                 'id' => $r['id'] ?? null, 'title' => $r['title'] ?? null,
                 'url' => $r['canonical_url'] ?? $r['url'] ?? null,
+                'image_url' => $r['cover_image'] ?? $r['social_image'] ?? null,
                 'published_at' => $r['published_at'] ?? null, 'description' => $r['description'] ?? null,
                 'author' => $r['user']['name'] ?? null, 'tags' => $r['tag_list'] ?? [],
             ], array_slice($rows, 0, config('technology_news.limit')))];
@@ -71,6 +72,7 @@ class Providers
                     'title' => $article['title'] ?? null,
                     'published_at' => $article['publishedAt'] ?? null,
                     'description' => $article['description'] ?? null,
+                    'image_url' => $article['urlToImage'] ?? null,
                     'publisher_name' => $article['source']['name'] ?? null,
                     'author' => $article['author'] ?? null,
                 ];
@@ -125,9 +127,17 @@ class Providers
                 if (!$author && $names) { $author = (string) $names[0]; }
                 $tags = [];
                 foreach ($node->xpath('./*[local-name()="category"]') ?: [] as $category) { $tags[] = (string) ($category['term'] ?? $category); }
+                $imageUrl = null;
+                foreach ($node->xpath('./*[local-name()="thumbnail"] | .//*[local-name()="thumbnail"] | .//*[local-name()="content"] | ./*[local-name()="enclosure"]') ?: [] as $imageNode) {
+                    $candidate = (string) ($imageNode['url'] ?? $imageNode['href'] ?? '');
+                    if ($candidate !== '' && (! isset($imageNode['type']) || str_starts_with((string) $imageNode['type'], 'image/'))) {
+                        $imageUrl = $candidate;
+                        break;
+                    }
+                }
                 $result[] = ['id' => $get('guid') ?: $get('id') ?: $url, 'title' => $get('title'), 'url' => $url,
                     'published_at' => $get('pubDate') ?: $get('published') ?: $get('date') ?: $get('updated'),
-                    'description' => $get('description') ?: $get('summary'), 'author' => $author ?: null, 'tags' => $tags,
+                    'description' => $get('description') ?: $get('summary'), 'image_url' => $imageUrl, 'author' => $author ?: null, 'tags' => $tags,
                     'content' => $includeContent ? ($contentField === 'description' ? $get('description') : ($get('encoded') ?: $get('content'))) : null];
             }
             return $result;

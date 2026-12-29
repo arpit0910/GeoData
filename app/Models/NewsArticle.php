@@ -20,15 +20,39 @@ class NewsArticle extends Model
         'ai_title', 'ai_summary', 'ai_content', 'ai_tags', 'ai_meta_title',
         'ai_meta_description', 'editorial_status', 'rewrite_model', 'rewrite_version',
         'rewrite_source_hash', 'rewrite_error', 'rewrite_retry_at', 'rewritten_at',
+        'generated_thumbnail_path', 'thumbnail_model', 'thumbnail_status', 'thumbnail_attempts', 'thumbnail_generated_at',
     ];
     protected $casts = [
         'tags' => 'array', 'published_at' => 'datetime', 'fetched_at' => 'datetime',
         'last_seen_at' => 'datetime', 'is_featured' => 'boolean', 'is_trending' => 'boolean',
         'editorial_category' => 'boolean', 'ai_tags' => 'array', 'rewrite_version' => 'integer',
         'rewrite_retry_at' => 'datetime', 'rewritten_at' => 'datetime',
+        'thumbnail_generated_at' => 'datetime', 'thumbnail_attempts' => 'integer',
     ];
     public function source() { return $this->belongsTo(NewsSource::class); }
     public function category() { return $this->belongsTo(NewsCategory::class); }
+
+    public function getImageUrlAttribute($value): ?string
+    {
+        if (! empty($this->attributes['generated_thumbnail_path']) && $this->slug) {
+            return route('technology-news.thumbnail', [
+                'slug' => $this->slug,
+                'v' => $this->thumbnail_generated_at?->timestamp,
+            ], false);
+        }
+
+        return $value;
+    }
+
+    public function getImageAltAttribute($value): ?string
+    {
+        if (! empty($this->attributes['generated_thumbnail_path'])) {
+            return 'AI-generated editorial illustration for '.($this->ai_title ?: $this->title);
+        }
+
+        return $value ?: $this->title;
+    }
+
     public function scopePublished($query)
     {
         return $query->where('status', 'published')->where('editorial_status', self::STATUS_PUBLISHED)

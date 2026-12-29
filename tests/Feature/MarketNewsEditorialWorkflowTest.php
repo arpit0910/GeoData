@@ -70,6 +70,7 @@ class MarketNewsEditorialWorkflowTest extends TestCase
         $this->assertSame($originalGroqSettings, config('services.groq'));
 
         $this->assertSame('openai/gpt-oss-120b', $news->fresh()->rewrite_model);
+        $this->assertSame('pending', $news->fresh()->thumbnail_generation_status);
         Http::assertSent(function (Request $request): bool {
             if (!str_contains($request->url(), 'integrate.api.nvidia.test')) {
                 return false;

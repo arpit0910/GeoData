@@ -17,6 +17,10 @@ class Kernel extends ConsoleKernel
             ->runInBackground()->withoutOverlapping(120));
         $this->markScheduled($schedule->command('news:rewrite')->everyFiveMinutes()->timezone('UTC')
             ->runInBackground()->withoutOverlapping(30));
+        $this->markScheduled($schedule->command('news:thumbnails --limit=2')->everyFifteenMinutes()->timezone('UTC')
+            ->runInBackground()->withoutOverlapping(20));
+        $this->markScheduled($schedule->command('market:generate-news-thumbnails --limit=2')->everyFifteenMinutes()->timezone('Asia/Kolkata')
+            ->runInBackground()->withoutOverlapping(20));
         $this->markScheduled($schedule->command('market:sync-daily-masters')
             ->dailyAt('00:00')->timezone('Asia/Kolkata')
             ->runInBackground()->withoutOverlapping(1440));

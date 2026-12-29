@@ -44,10 +44,16 @@ class Normalizer
         catch (\Throwable $e) { throw new RuntimeException('Invalid publication date.'); }
         if ($date->isFuture() || $date->year < 1970) { throw new RuntimeException('Invalid publication date.'); }
         $url = $this->url(is_string($row['url'] ?? null) ? $row['url'] : '');
+        $imageUrl = null;
+        if (is_string($row['image_url'] ?? null) && trim($row['image_url']) !== '') {
+            try { $imageUrl = $this->url(trim($row['image_url'])); }
+            catch (RuntimeException) { $imageUrl = null; }
+        }
         $tags = array_slice(array_values(array_filter(array_map(fn ($v) => $this->text($v, 80), is_array($row['tags'] ?? null) ? $row['tags'] : []))), 0, 20);
         return ['source_article_id' => hash('sha256', (string) $row['id']), 'title' => $title,
             'original_url' => $url, 'canonical_url' => $url, 'url_hash' => hash('sha256', $url),
             'description' => $this->text($row['description'] ?? null, 400) ?: null,
+            'image_url' => $imageUrl, 'image_alt' => $imageUrl ? $title : null,
             'content' => $this->articleText($row['content'] ?? null),
             'author_name' => $this->text($row['author'] ?? null, 255) ?: null,
             'published_at' => $date, 'tags' => $tags,

@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\{NewsArticle, NewsCategory, NewsSource, NewsSyncLog, User};
 use App\Services\TechnologyNews\{Normalizer, Providers, SafeHttp, Synchronizer};
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\{Cache, DB, Http, Queue};
+use Illuminate\Support\Facades\{Cache, DB, Http, Queue, Storage};
 use Tests\TestCase;
 
 class TechnologyNewsTest extends TestCase
@@ -97,13 +97,51 @@ class TechnologyNewsTest extends TestCase
         $this->assertSame(101, NewsArticle::count());
         $this->assertDatabaseHas('news_articles', ['source_id' => $licensed->id, 'content' => 'Licensed full article.']);
     }
-    public function test_api_sync_sanitizes_and_categorizes_without_importing_images(): void
+    public function test_api_sync_sanitizes_and_keeps_only_the_article_image(): void
     {
         $s = $this->source(); $this->fake(['*' => Http::response([$this->row()])]);
         $this->assertSame('success', $this->sync($s)); $a = NewsArticle::firstOrFail();
-        $this->assertSame('Real & useful', $a->description); $this->assertNull($a->image_url); $this->assertNull($a->content);
+        $this->assertSame('Real & useful', $a->description); $this->assertSame('https://example.com/unlicensed.jpg', $a->image_url); $this->assertNull($a->content);
         $this->assertSame('Original Author', $a->author_name); $this->assertSame('programming-development', $a->category->slug);
         $this->assertSame('UTC', $a->published_at->timezoneName);
+    }
+
+    public function test_generated_thumbnail_is_stored_and_returned_by_public_api(): void
+    {
+        $source = $this->source();
+        $this->fake(['*' => Http::response([$this->row()])]);
+        $this->assertSame('success', $this->sync($source));
+        $this->publishFixtures();
+        $article = NewsArticle::sole();
+        Storage::fake('public');
+        config(['services.nvidia.api_key' => 'fixture-key']);
+
+        ob_start();
+        $image = imagecreatetruecolor(640, 360);
+        imagefill($image, 0, 0, imagecolorallocate($image, 22, 34, 48));
+        imagejpeg($image, null, 82);
+        imagedestroy($image);
+        $jpeg = ob_get_clean();
+        $endpoint = 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein';
+        $this->fake([$endpoint => Http::response(['artifacts' => [[
+            'finishReason' => 'SUCCESS', 'base64' => base64_encode($jpeg),
+        ]]])]);
+
+        $this->artisan('news:thumbnails --limit=1')->assertExitCode(0);
+        $article->refresh();
+        $this->assertSame('ready', $article->thumbnail_status);
+        $this->assertNotNull($article->generated_thumbnail_path);
+        Storage::disk('public')->assertExists($article->generated_thumbnail_path);
+
+        $response = $this->getJson('/api/news/'.$article->slug)->assertOk()
+            ->assertJsonPath('data.image_is_ai_generated', true)
+            ->assertJsonPath('data.image_alt', 'AI-generated editorial illustration for '.$article->ai_title);
+        $imageUrl = $response->json('data.image_url');
+        $this->assertStringContainsString('/technology-news/'.$article->slug.'/thumbnail', $imageUrl);
+        $this->get($imageUrl)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        Http::assertSent(fn ($request) => $request->url() === $endpoint
+            && $request['width'] === 1280 && $request['height'] === 720
+            && str_contains($request['prompt'], $article->ai_title));
     }
     public function test_rss_and_atom_parse_dates_authors_and_links(): void
     {
