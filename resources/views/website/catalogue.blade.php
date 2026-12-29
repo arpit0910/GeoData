@@ -13,7 +13,8 @@
 <div class="sg-wrap business">
     <section class="directory" id="directory">
         <small>API catalogue</small>
-        <h1>Find the data <em>you need.</em></h1>
+        <h1>Choose the lookup your workflow needs.</h1>
+        <p>Start with a PIN at checkout, an IFSC before payout or a market record in an investment view. Search below to inspect available endpoints and their sample fields.</p>
         <nav><a href="#finder">Choose by use case ↓</a><a href="#coverage">Data coverage ↓</a><a href="#playground">API playground ↓</a></nav>
         <label class="search">Search featured endpoints<input type="search" id="catalogue-search" placeholder="Try IFSC, NAV or pincode" autocomplete="off"></label>
         <div class="filters" role="group" aria-label="API category">

@@ -1,5 +1,5 @@
 @font-face{font-family:Broadcast;src:url(bebas-neue.woff2) format("woff2");font-display:swap}
-:root{--space-ink:#100d0a;--sky:#cf5f08;--ice:#ffae21;--milk:#f7f6f3;--head:Broadcast,Impact,'Arial Narrow',sans-serif;--edge:clamp(22px,5.2vw,120px)}
+:root{--space-ink:#030303;--sky:#ffae21;--ice:#ffae21;--milk:#fff;--head:Inter,Arial,sans-serif;--edge:clamp(22px,5.2vw,120px)}
 html{scrollbar-gutter:auto;background:var(--space-ink);scroll-padding-top:100px}
 body.paper,.sg-footer{background:var(--space-ink);color:var(--milk)}
 .orbit,.orb-nav{font:16px/1.46 Inter,Arial,sans-serif;color:var(--milk)}
@@ -89,7 +89,7 @@ body.paper,.sg-footer{background:var(--space-ink);color:var(--milk)}
 .orbit .outro>div{display:flex;align-items:end;justify-content:space-between;margin-top:18px}
 .orbit .outro a:first-child{font-size:16vw;letter-spacing:-.035em;line-height:.95}
 .orbit .outro a+a{font-size:3.5vw;padding-bottom:.48em;color:var(--ice)}
-.sg-footer{border-top:1px solid #ffffff29;background:radial-gradient(ellipse 70% 100% at 85% 115%,color-mix(in srgb,var(--sky) 50%,transparent),transparent)}
+.sg-footer{border-top:1px solid #ffffff29;background:var(--space-ink)}
 .orb-feature .hero{min-height:100svh;padding-top:155px}
 .orb-feature,.orb-feature .location{background:transparent}
 .orb-feature .location{background:radial-gradient(ellipse 46% 75% at 80% 60%,color-mix(in srgb,var(--sky) 48%,transparent),transparent)}
@@ -226,7 +226,7 @@ body:not(:has(.broadcast,.orb-feature)) .orb-nav img{max-width:120px}
 .paper main :is(.business,.sg-catalog,.sg-faq,.uses,.sg-sales) h2{
  font:400 clamp(36px,4.2vw,74px)/1.04 var(--head);letter-spacing:-.015em
 }
-#api-docs>div:first-child,.paper .product-head{background:radial-gradient(ellipse at 90% 120%,#632d0c,transparent 68%),var(--space-ink)}
+#api-docs>div:first-child,.paper .product-head{background:var(--space-ink)}
 @media(max-width:760px){
  .orb-nav nav{overscroll-behavior:contain}
  .orb-nav details[open]+nav{height:100dvh}

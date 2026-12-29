@@ -503,6 +503,8 @@ video {
   border-width: 0;
 } .fixed {
   position: fixed;
+} .absolute {
+  position: absolute;
 } .mx-auto {
   margin-left: auto;
   margin-right: auto;
@@ -528,8 +530,6 @@ video {
   grid-template-columns: repeat(1, minmax(0, 1fr));
 } .gap-5 {
   gap: 1.25rem;
-} .overflow-x-hidden {
-  overflow-x: hidden;
 } .rounded-2xl {
   border-radius: 1rem;
 } .rounded-xl {
@@ -605,8 +605,6 @@ video {
 } .outline-none {
   outline: 2px solid transparent;
   outline-offset: 2px;
-} .outline {
-  outline-style: solid;
 } .transition-all {
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -646,12 +644,6 @@ video {
   --tw-ring-color: rgb(217 119 6 / var(--tw-ring-opacity, 1));
 } .focus\:ring-offset-2:focus {
   --tw-ring-offset-width: 2px;
-} @media (min-width: 640px) {
-
-  .sm\:hover\:rotate-0:hover {
-    --tw-rotate: 0deg;
-    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-  }
 } @media (min-width: 768px) {
 
   .md\:col-span-2 {

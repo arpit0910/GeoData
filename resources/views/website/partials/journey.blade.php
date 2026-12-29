@@ -9,7 +9,7 @@ $steps = [
 <section class="journey wrap" id="solutions">
 <nav aria-label="Product chapters" class="track">
 @foreach($steps as $i=>$step)
-    <a href="#step-{{ $i }}">
+    <a href="#{{ ['location','banking','markets','vehicles'][$i] }}">
         @include('website.partials.solution-icon',['i'=>$i])
         <span>{{ $step[0] }}</span>
     </a>
@@ -17,7 +17,7 @@ $steps = [
 </nav>
 @foreach(config('solutions') as $slug=>$product)
 @php($i=$loop->index)
-<article id="step-{{ $i }}" class="chapter">
+<article id="{{ ['location','banking','markets','vehicles'][$i] }}" class="chapter">
 <div><small>{{ $product['name'] }}</small><h2>{{ $steps[$i][1] }}</h2>
 <p>{{ $steps[$i][2] }}</p>
 <code>{{ $steps[$i][3] }}</code>
@@ -33,12 +33,19 @@ $steps = [
 <small>Illustrative map · Confirm the street with the customer</small></div>
 @break
 @case(1)
+@php($initialIfsc = array_key_first($items['Banking'][1]))
+@php($initialBank = $items['Banking'][1][$initialIfsc])
 <div class="branch"><img class="vault" src="{{ asset('assets/bank.svg') }}" alt=""><small>IFSC breakdown</small>
-<div class="digits"><em>SBIN</em><span>0</span><span>000691</span></div>
-<div class="digits"><small>Bank</small><small>Reserved</small><small>Branch</small></div>
-<details open><summary>Branch record · Sample</summary>
-<h3>{{ $items['Banking'][1]['SBIN0000691']['bank_name'] }}</h3>
-<span>{{ $items['Banking'][1]['SBIN0000691']['branch'] }}</span></details></div>
+<div class="tabs" role="group" aria-label="Choose an IFSC sample">
+    @foreach($items['Banking'][1] as $code => $record)
+        <button type="button" data-ifsc="{{ $code }}" data-key="{{ $code }}" data-bank="{{ $record['bank_name'] }}" data-kind="{{ isset($record['branch']) ? 'Branch' : 'City' }}" data-location="{{ $record['branch'] ?? $record['city'] ?? '' }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $code }}</button>
+    @endforeach
+</div>
+<div class="digits"><em data-ifsc-prefix>{{ substr($initialIfsc, 0, 4) }}</em><span data-ifsc-reserved>{{ substr($initialIfsc, 4, 1) }}</span><span data-ifsc-suffix>{{ substr($initialIfsc, 5) }}</span></div>
+<div class="digits"><small>Bank</small><small>Reserved</small><small>Branch code</small></div>
+<details open><summary data-ifsc-summary>IFSC record · Sample</summary>
+<h3 data-ifsc-bank>{{ $initialBank['bank_name'] }}</h3>
+<span><span data-ifsc-kind>{{ isset($initialBank['branch']) ? 'Branch' : 'City' }}</span>: <span data-ifsc-location>{{ $initialBank['branch'] ?? $initialBank['city'] ?? '' }}</span></span></details></div>
 @break
 @case(2)
 <div class="closes"><small>Stored index values · May be delayed</small>
@@ -64,7 +71,8 @@ $steps = [
 </article>
 @endforeach
 </section>
-<section class="workshop wrap" id="playground">
+<section class="workshop wrap" id="rest-api">
+<span id="playground" aria-hidden="true"></span>
 <h2>Try a request</h2>
 <p>Explore the REST API and its JSON responses. Samples run locally and use no credits.</p>
 <div data-lab data-base="{{ url('/api/v1') }}/" class="desk">

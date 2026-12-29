@@ -6,7 +6,7 @@
     $demo = config('public_examples.'.$slug);
     $subject = ($upcoming ? 'Launch interest - ' : 'Sales enquiry - ').$solution['name'].' APIs';
 @endphp
-<div class="next orb-feature"><div class="location">
+<div class="next solution-story"><div class="location">
 <section class="wrap hero">
     <div class="copy">
         <a class="mono" href="{{ route('apis') }}">← All APIs</a>

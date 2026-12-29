@@ -13,8 +13,8 @@
             <div
                 class="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center">
                 <div class="min-w-0">
-                    <h1 class="text-2xl font-extrabold text-white tracking-tight sm:text-5xl">API Documentation</h1>
-                    <p class="mt-4 text-xl text-gray-400 max-w-2xl">Explore endpoints and request examples for location, banking, currency and market data.</p>
+                    <h1 class="text-2xl font-extrabold text-white tracking-tight sm:text-5xl">Build against the API.</h1>
+                    <p class="mt-4 text-xl text-gray-400 max-w-2xl">Follow a first request, review authentication requirements and inspect examples for location, banking, currency and market data.</p>
                 </div>
                 <div class="mt-8 md:mt-0 shrink-0">
                     <a href="{{ asset('postman_collection.json') }}" download
@@ -138,7 +138,7 @@
                             JSON-formatted responses.
                         </p>
                         <div class="bg-gray-900/50 rounded-xl p-6 border border-gray-800">
-                            <h4 class="text-sm font-semibold text-amber-500 uppercase mb-2">Base URL</h4>
+                            <p class="text-sm font-semibold text-amber-500 uppercase mb-2">Base URL</p>
                             <code class="text-white text-lg font-mono">{{ url('/api/v1') }}</code>
                         </div>
                     </section>
@@ -383,7 +383,7 @@ $response = Http::<span class="text-yellow-400">post</span>(<span class="text-gr
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div class="bg-gray-900/40 rounded-xl p-6 border border-gray-800">
-                                <h4 class="text-sm font-bold text-amber-500 uppercase mb-4">Content Type</h4>
+                                <p class="text-sm font-bold text-amber-500 uppercase mb-4">Content Type</p>
                                 <p class="text-sm text-gray-400 mb-4">Always send and expect JSON. Ensure your headers
                                     include:</p>
                                 <div class="space-y-2 text-xs font-mono">
@@ -394,7 +394,7 @@ $response = Http::<span class="text-yellow-400">post</span>(<span class="text-gr
                                 </div>
                             </div>
                             <div class="bg-gray-900/40 rounded-xl p-6 border border-gray-800">
-                                <h4 class="text-sm font-bold text-amber-500 uppercase mb-4">Standard Response</h4>
+                                <p class="text-sm font-bold text-amber-500 uppercase mb-4">Standard Response</p>
                                 <p class="text-sm text-gray-400 mb-4">Every successful response includes a <code
                                         class="text-white">success</code> boolean and a <code
                                         class="text-white">data</code> object/array.</p>

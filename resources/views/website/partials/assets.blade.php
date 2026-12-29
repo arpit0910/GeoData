@@ -9,12 +9,12 @@
 <noscript><link rel="stylesheet" href="{{ asset('assets/vendor/css/all.min.css') }}"></noscript>
 @endif
 <link rel="stylesheet" href="{{ asset('assets/site.css') }}?v=4">
-<link rel="stylesheet" href="{{ asset('assets/nextgen.css') }}?v=7">
+<link rel="stylesheet" href="{{ asset('assets/nextgen.css') }}?v=10">
 @unless(request()->routeIs('home','landing.*','apis','pricing'))
 <script defer fetchpriority="low" src="{{ asset('assets/vendor/alpine.js') }}"></script>
 @endunless
 <script defer fetchpriority="low" src="{{ asset('assets/site.js') }}?v=4"></script>
-<script defer fetchpriority="low" src="{{ asset('assets/nextgen.js') }}?v=6"></script>
+<script defer fetchpriority="low" src="{{ asset('assets/nextgen.js') }}?v=10"></script>
 @if(request()->routeIs('home','landing.*','apis','pricing','contact'))
 @unless(request()->routeIs('home','landing.*'))
 <link rel="stylesheet" href="{{ asset('assets/business.css') }}">

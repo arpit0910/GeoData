@@ -12,7 +12,10 @@
 </div>
 <div class="terminal">
 @if($page==='location')<div class="address"><small>Delivery address preview</small><h3 data-address></h3><span data-region></span></div>@endif
-<div class="endpoint"><strong>GET</strong><code>/api/v1/<span data-path></span></code><select aria-label="Request parameter"></select><button data-copy>Copy</button></div>
+@php($sampleRecords = array_values($items)[$mode][1] ?? [])
+<div class="endpoint"><strong>GET</strong><code>/api/v1/<span data-path></span></code><select aria-label="Request parameter">
+    @foreach($sampleRecords as $value => $entry)<option value="{{ $value }}" data-key="{{ $value }}" @selected($loop->first)>{{ $value }}</option>@endforeach
+</select><button data-copy>Copy</button></div>
 <div class="result"><div><button data-output="json" aria-pressed="true">Response</button><button data-output="curl" aria-pressed="false">cURL</button><small>Sample</small></div>
 <pre aria-live="polite"></pre></div>
 </div>

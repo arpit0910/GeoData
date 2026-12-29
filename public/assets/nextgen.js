@@ -11,7 +11,10 @@ if(menu){
  for(const group of groups){
    group.addEventListener('toggle',()=>{if(group.open)closeOthers(group)});
  }
- mobile.addEventListener('toggle',()=>{if(!mobile.open)closeOthers()});
+ mobile.addEventListener('toggle',()=>{
+  mobile.querySelector('summary').setAttribute('aria-label',mobile.open?'Close main navigation':'Open main navigation');
+  if(!mobile.open)closeOthers();
+ });
  menu.addEventListener('focusout',e=>{
    if(!e.relatedTarget)return;
    // On touch, collapsing the preceding section before click would move the next summary.
@@ -29,6 +32,20 @@ if(menu){
    if(link||!menu.contains(e.target))mobile.open=false;
  });
  matchMedia('(min-width:1141px)').addEventListener('change',()=>{mobile.open=false;closeOthers()});
+}
+for(const button of all('[data-ifsc]')){
+ button.addEventListener('click',()=>{
+  const code=button.dataset.ifsc;
+  const kind=button.dataset.kind;
+  all('[data-ifsc]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  $('[data-ifsc-prefix]').textContent=code.slice(0,4);
+  $('[data-ifsc-reserved]').textContent=code.slice(4,5);
+  $('[data-ifsc-suffix]').textContent=code.slice(5);
+  $('[data-ifsc-bank]').textContent=button.dataset.bank;
+  $('[data-ifsc-kind]').textContent=kind;
+  $('[data-ifsc-location]').textContent=button.dataset.location;
+  $('[data-ifsc-summary]').textContent=kind+' record · Sample';
+ });
 }
 function selectButton(selector,button){all(selector).forEach(b=>b.setAttribute('aria-pressed',b===button))}
 if($('.explorer')) {
@@ -165,6 +182,14 @@ if($('.explorer')) {
  all('[data-tab]').forEach(button=>button.onclick=()=>{mode=+button.dataset.tab;selectButton('[data-tab]',button);refresh(true)});
  all('[data-output]').forEach(button=>button.onclick=()=>{output=button.dataset.output;selectButton('[data-output]',button);refresh()});
  param.onchange=()=>refresh();
+ all('[data-story-mode]').forEach(button=>button.addEventListener('click',()=>{
+   const targetMode=Number(button.dataset.storyMode);
+   const tab=$(`.explorer [data-tab="${targetMode}"]`);
+   if(tab && mode!==targetMode)tab.click();
+   param.value=button.dataset.key;
+   param.dispatchEvent(new Event('change',{bubbles:true}));
+   $('.explorer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ }));
  new ResizeObserver(draw).observe(canvas);
  refresh(true)
 }
@@ -190,7 +215,7 @@ if(steps.length){
     selectButton('[data-post]',button);
     const r=examples.Location[1][button.dataset.post];
     $('#city').textContent=r.city+', '+r.state;
-    $('#step-0 code').textContent='GET /api/v1/pincode/'+button.dataset.post;
+    $('#location code').textContent='GET /api/v1/pincode/'+button.dataset.post;
   };
 }
 

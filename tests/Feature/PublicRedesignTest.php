@@ -52,6 +52,7 @@ class PublicRedesignTest extends TestCase
 
     public function test_explorer_uses_dated_index_samples_and_keeps_other_fields_private(): void
     {
+        \Illuminate\Support\Facades\Cache::forget('public.explorer.v2.'.app()->environment());
         $this->mock(\App\Services\IndexService::class)
             ->shouldReceive('getSnapshot')->once()->andReturn(collect([
                 ['code'=>'NIFTY_50', 'name'=>'Sample index', 'close'=>123, 'updated_at'=>'2026-01-01', 'internal'=>'omit'],
